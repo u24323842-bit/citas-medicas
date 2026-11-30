@@ -53,7 +53,7 @@ export class UsuariosComponent implements OnInit {
     this.mensaje = '';
     this.error = '';
     if (!this.form.usuario || !this.form.nombre || !this.form.clave) {
-      this.error = 'Complete usuario, nombre y contrasena.';
+      this.error = 'Complete usuario, nombre y contraseña.';
       return;
     }
     this.cargando = true;
@@ -89,12 +89,12 @@ export class UsuariosComponent implements OnInit {
     this.mensaje = '';
     this.error = '';
     if (clave.length < 6) {
-      this.error = 'La nueva contrasena debe tener al menos 6 caracteres.';
+      this.error = 'La nueva contraseña debe tener al menos 6 caracteres.';
       return;
     }
     this.admin.editarUsuario(u.id, { usuario: u.usuario, nombre: u.nombre, clave }).subscribe({
       next: () => {
-        this.mensaje = `Contrasena de "${u.usuario}" restablecida.`;
+        this.mensaje = `Contraseña de "${u.usuario}" restablecida.`;
         this.claveNueva[u.id] = '';
       },
       error: (e) => this.error = mensajeDeError(e)

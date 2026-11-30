@@ -11,14 +11,14 @@ import jakarta.validation.constraints.Size;
  */
 public class MedicoRequest {
 
-    @Pattern(regexp = "\\d{8}", message = "El DNI del medico debe tener 8 digitos.")
+    @Pattern(regexp = "\\d{8}", message = "El DNI del médico debe tener 8 dígitos.")
     private String dni;
 
-    @NotBlank(message = "Los nombres del medico son obligatorios.")
+    @NotBlank(message = "Los nombres del médico son obligatorios.")
     @Size(max = 80)
     private String nombres;
 
-    @NotBlank(message = "Los apellidos del medico son obligatorios.")
+    @NotBlank(message = "Los apellidos del médico son obligatorios.")
     @Size(max = 80)
     private String apellidos;
 
@@ -30,7 +30,7 @@ public class MedicoRequest {
     private Long especialidadId;
 
     /** Contrasena inicial de la cuenta del medico; si no se envia, se usa "medico123". */
-    @Size(min = 6, max = 60, message = "La contrasena debe tener entre 6 y 60 caracteres.")
+    @Size(min = 6, max = 60, message = "La contraseña debe tener entre 6 y 60 caracteres.")
     private String clave;
 
     public String getDni() {

@@ -47,7 +47,7 @@ public class PacienteController {
     @PreAuthorize("hasAnyRole('RECEPCIONISTA', 'ADMIN')")
     public ResponseEntity<Paciente> registrar(@Valid @RequestBody Paciente paciente) {
         if (pacienteRepository.findByDni(paciente.getDni()).isPresent()) {
-            throw new IllegalStateException("El DNI " + paciente.getDni() + " ya esta registrado.");
+            throw new IllegalStateException("El DNI " + paciente.getDni() + " ya está registrado.");
         }
         paciente.setId(null);
         return new ResponseEntity<>(pacienteRepository.save(paciente), HttpStatus.CREATED);

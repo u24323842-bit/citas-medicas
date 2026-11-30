@@ -2,10 +2,10 @@
   <div class="comprobante-cabecera">
     <div>
       <h2>Comprobante de cita</h2>
-      <p class="ayuda">Clinica Vitalis - Sistema Web de Gestion de Citas Medicas</p>
+      <p class="ayuda">Clínica Vitalis - Sistema Web de Gestión de Citas Medicas</p>
     </div>
     <div class="codigo">
-      <span>Codigo</span>
+      <span>Código</span>
       <strong>{{ codigo }}</strong>
     </div>
   </div>
@@ -15,7 +15,7 @@
     <dd>{{ cita.pacienteNombre }} (DNI {{ cita.pacienteDni }})</dd>
     <dt>Especialidad</dt>
     <dd>{{ cita.especialidad }}</dd>
-    <dt>Medico</dt>
+    <dt>Médico</dt>
     <dd>{{ cita.medicoNombre }}</dd>
     <dt>Fecha</dt>
     <dd>{{ fecha(cita.fechaHora) }}</dd>
@@ -28,8 +28,8 @@
   </dl>
 
   <p class="ayuda">
-    Presentese 10 minutos antes de la hora con su DNI. Puede cancelar o reprogramar desde "Mis citas"
-    con al menos 4 horas de anticipacion; para casos especiales comuniquese con recepcion.
+    Preséntese 10 minutos antes de la hora con su DNI. Puede cancelar o reprogramar desde "Mis citas"
+    con al menos 4 horas de anticipación; para casos especiales comuníquese con recepción.
     Emitido el {{ emitido | date:'dd/MM/yyyy HH:mm' }}.
   </p>
 

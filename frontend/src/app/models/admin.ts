@@ -5,10 +5,10 @@ export type DiaSemana = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDA
 export const DIAS: { valor: DiaSemana; nombre: string; corto: string }[] = [
   { valor: 'MONDAY', nombre: 'Lunes', corto: 'Lun' },
   { valor: 'TUESDAY', nombre: 'Martes', corto: 'Mar' },
-  { valor: 'WEDNESDAY', nombre: 'Miercoles', corto: 'Mie' },
+  { valor: 'WEDNESDAY', nombre: 'Miércoles', corto: 'Mié' },
   { valor: 'THURSDAY', nombre: 'Jueves', corto: 'Jue' },
   { valor: 'FRIDAY', nombre: 'Viernes', corto: 'Vie' },
-  { valor: 'SATURDAY', nombre: 'Sabado', corto: 'Sab' },
+  { valor: 'SATURDAY', nombre: 'Sábado', corto: 'Sáb' },
   { valor: 'SUNDAY', nombre: 'Domingo', corto: 'Dom' }
 ];
 
@@ -23,6 +23,11 @@ export interface HorarioAtencion {
   diaSemana: DiaSemana;
   horaInicio: string;
   horaFin: string;
+}
+
+/** Bloque de atención con el id de su médico (GET /api/medicos/horarios). */
+export interface HorarioResumen extends HorarioAtencion {
+  medicoId: number;
 }
 
 export interface EspecialidadRequest {
@@ -60,7 +65,7 @@ export interface UsuarioRequest {
 /** Resume los bloques de un medico: "Lun-Vie 08:00-14:00; Sab 08:00-13:00". */
 export function resumenHorario(bloques: HorarioAtencion[]): string {
   if (!bloques.length) {
-    return 'Sin horario de atencion definido';
+    return 'Sin horario de atención definido';
   }
   const porRango = new Map<string, DiaSemana[]>();
   for (const b of bloques) {

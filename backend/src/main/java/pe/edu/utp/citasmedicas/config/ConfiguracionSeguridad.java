@@ -70,9 +70,9 @@ public class ConfiguracionSeguridad {
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint((req, res, ex) ->
-                        responder(res, HttpServletResponse.SC_UNAUTHORIZED, "Debe iniciar sesion.", mapper))
+                        responder(res, HttpServletResponse.SC_UNAUTHORIZED, "Debe iniciar sesión.", mapper))
                 .accessDeniedHandler((req, res, ex) ->
-                        responder(res, HttpServletResponse.SC_FORBIDDEN, "No tiene permiso para esta operacion.", mapper)))
+                        responder(res, HttpServletResponse.SC_FORBIDDEN, "No tiene permiso para esta operación.", mapper)))
             .addFilterBefore(filtroJwt, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

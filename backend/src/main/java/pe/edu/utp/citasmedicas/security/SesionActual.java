@@ -49,7 +49,7 @@ public class SesionActual {
     /** Operaciones reservadas al personal de la clinica (recepcion, medicos y administracion). */
     public void exigirPersonal() {
         if (esPaciente()) {
-            throw new AccessDeniedException("Operacion reservada al personal de la clinica.");
+            throw new AccessDeniedException("Operación reservada al personal de la clínica.");
         }
     }
 }

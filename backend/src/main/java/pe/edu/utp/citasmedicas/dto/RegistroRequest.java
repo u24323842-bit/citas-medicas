@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 /** Datos con los que un paciente crea su propia cuenta desde el portal (CU-01). */
 public class RegistroRequest {
 
-    @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 digitos.")
+    @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 dígitos.")
     private String dni;
 
     @NotBlank(message = "Los nombres son obligatorios.")
@@ -19,16 +19,16 @@ public class RegistroRequest {
     @Size(max = 80)
     private String apellidos;
 
-    @Pattern(regexp = "\\d{9}", message = "El telefono debe tener 9 digitos.")
+    @Pattern(regexp = "\\d{9}", message = "El teléfono debe tener 9 dígitos.")
     private String telefono;
 
     @NotBlank(message = "El correo es obligatorio.")
-    @Email(message = "El correo no es valido.")
+    @Email(message = "El correo no es válido.")
     @Size(max = 120)
     private String correo;
 
-    @NotBlank(message = "La contrasena es obligatoria.")
-    @Size(min = 6, max = 60, message = "La contrasena debe tener entre 6 y 60 caracteres.")
+    @NotBlank(message = "La contraseña es obligatoria.")
+    @Size(min = 6, max = 60, message = "La contraseña debe tener entre 6 y 60 caracteres.")
     private String clave;
 
     public String getDni() {

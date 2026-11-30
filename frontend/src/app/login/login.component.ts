@@ -34,7 +34,7 @@ export class LoginComponent implements OnInit {
       return;
     }
     if (this.ruta.snapshot.queryParamMap.has('expirada')) {
-      this.aviso = 'Su sesion expiro. Vuelva a iniciar sesion.';
+      this.aviso = 'Su sesión expiro. Vuelva a iniciar sesion.';
     }
   }
 
@@ -42,7 +42,7 @@ export class LoginComponent implements OnInit {
     this.error = '';
     this.aviso = '';
     if (!this.usuario.trim() || !this.clave) {
-      this.error = 'Ingrese su usuario y su contrasena.';
+      this.error = 'Ingrese su usuario y su contraseña.';
       return;
     }
     this.cargando = true;

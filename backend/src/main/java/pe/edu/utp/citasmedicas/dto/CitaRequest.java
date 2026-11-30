@@ -14,7 +14,7 @@ public class CitaRequest {
     @NotNull(message = "El paciente es obligatorio.")
     private Long pacienteId;
 
-    @NotNull(message = "El medico es obligatorio.")
+    @NotNull(message = "El médico es obligatorio.")
     private Long medicoId;
 
     @NotNull(message = "La fecha y hora son obligatorias.")

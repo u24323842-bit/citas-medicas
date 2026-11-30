@@ -63,28 +63,28 @@ public class NotificacionService {
 
     public Notificacion confirmacion(Cita cita) {
         return emitir(cita, Notificacion.Tipo.CONFIRMACION,
-                "Cita reservada - Clinica Vitalis",
+                "Cita reservada - Clínica Vitalis",
                 "Su cita quedo reservada.\n\n" + detalle(cita)
-                        + "\nPresentese 10 minutos antes con su DNI. Puede reprogramar o cancelar desde el portal con al menos 4 horas de anticipacion.");
+                        + "\nPresentese 10 minutos antes con su DNI. Puede reprogramar o cancelar desde el portal con al menos 4 horas de anticipación.");
     }
 
     public Notificacion reprogramacion(Cita cita) {
         return emitir(cita, Notificacion.Tipo.REPROGRAMACION,
-                "Cita reprogramada - Clinica Vitalis",
+                "Cita reprogramada - Clínica Vitalis",
                 "Su cita fue reprogramada.\n\n" + detalle(cita));
     }
 
     public Notificacion cancelacion(Cita cita) {
         return emitir(cita, Notificacion.Tipo.CANCELACION,
-                "Cita cancelada - Clinica Vitalis",
+                "Cita cancelada - Clínica Vitalis",
                 "Su cita fue cancelada y el turno quedo liberado.\n\n" + detalle(cita)
                         + "\nSi lo desea, reserve un nuevo turno desde el portal.");
     }
 
     public Notificacion recordatorio(Cita cita) {
         return emitir(cita, Notificacion.Tipo.RECORDATORIO,
-                "Recordatorio: su cita es manana - Clinica Vitalis",
-                "Le recordamos su cita de manana.\n\n" + detalle(cita)
+                "Recordatorio: su cita es mañana - Clínica Vitalis",
+                "Le recordamos su cita de mañana.\n\n" + detalle(cita)
                         + "\nSi no podra asistir, cancele desde el portal para liberar el turno.");
     }
 
@@ -156,7 +156,7 @@ public class NotificacionService {
     }
 
     private String detalle(Cita c) {
-        return "Codigo de cita: " + String.format("%06d", c.getId())
+        return "Código de cita: " + String.format("%06d", c.getId())
                 + "\nEspecialidad: " + c.getMedico().getEspecialidad().getNombre()
                 + "\nMedico: " + c.getMedico().getNombres() + " " + c.getMedico().getApellidos()
                 + "\nFecha: " + c.getFechaHora().format(FECHA)

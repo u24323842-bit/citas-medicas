@@ -29,19 +29,19 @@ export class RegistroComponent {
   registrar(): void {
     this.error = '';
     if (!/^\d{8}$/.test(this.datos.dni)) {
-      this.error = 'El DNI debe tener 8 digitos.';
+      this.error = 'El DNI debe tener 8 dígitos.';
       return;
     }
     if (this.datos.telefono && !/^\d{9}$/.test(this.datos.telefono)) {
-      this.error = 'El telefono debe tener 9 digitos.';
+      this.error = 'El teléfono debe tener 9 dígitos.';
       return;
     }
     if (this.datos.clave.length < 6) {
-      this.error = 'La contrasena debe tener al menos 6 caracteres.';
+      this.error = 'La contraseña debe tener al menos 6 caracteres.';
       return;
     }
     if (this.datos.clave !== this.confirmacion) {
-      this.error = 'Las contrasenas no coinciden.';
+      this.error = 'Las contraseñas no coinciden.';
       return;
     }
     this.cargando = true;

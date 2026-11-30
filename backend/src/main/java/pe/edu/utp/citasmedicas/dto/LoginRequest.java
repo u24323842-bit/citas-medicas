@@ -8,7 +8,7 @@ public class LoginRequest {
     @NotBlank(message = "El usuario es obligatorio.")
     private String usuario;
 
-    @NotBlank(message = "La contrasena es obligatoria.")
+    @NotBlank(message = "La contraseña es obligatoria.")
     private String clave;
 
     public String getUsuario() {

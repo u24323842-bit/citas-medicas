@@ -2,6 +2,13 @@
   <h2>Reservar una cita</h2>
   <p class="ayuda">Paciente: <strong>{{ sesion.nombre }}</strong> (DNI {{ sesion.dni }})</p>
 
+  <ol class="pasos">
+    <li [class.hecho]="paso > 1" [class.actual]="paso === 1"><span>1</span> Especialidad</li>
+    <li [class.hecho]="paso > 2" [class.actual]="paso === 2"><span>2</span> Médico</li>
+    <li [class.hecho]="paso > 3" [class.actual]="paso === 3"><span>3</span> Fecha</li>
+    <li [class.actual]="paso === 4"><span>4</span> Turno</li>
+  </ol>
+
   <form (ngSubmit)="buscarDisponibilidad()" class="formulario">
     <label>
       Especialidad
@@ -12,7 +19,7 @@
     </label>
 
     <label>
-      Medico
+      Médico
       <select [(ngModel)]="medicoId" name="medico" [disabled]="!medicos.length" (ngModelChange)="cambiarMedico()">
         <option [ngValue]="0">{{ medicos.length ? 'Seleccione...' : 'Elija primero la especialidad' }}</option>
         <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.nombres }} {{ m.apellidos }} ({{ m.colegiatura }})</option>
@@ -22,7 +29,7 @@
 
     <label>
       Fecha
-      <input type="date" [(ngModel)]="fecha" name="fecha" [min]="fechaMinima">
+      <input type="date" [(ngModel)]="fecha" name="fecha" [min]="fechaMinima" [disabled]="!medicoId">
     </label>
 
     <label>
@@ -31,20 +38,51 @@
     </label>
 
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">Buscar disponibilidad</button>
+      <button type="submit" class="primario" [disabled]="cargando || !medicoId || !fecha">Buscar turnos</button>
     </div>
   </form>
 
   <p class="exito" *ngIf="mensaje">{{ mensaje }} <a *ngIf="ultimaCitaId" [routerLink]="['/citas', ultimaCitaId]">Ver comprobante</a></p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
-  <ng-container *ngIf="buscado">
-    <h3>Horarios disponibles</h3>
-    <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese dia (revise los dias en que atiende el medico). Pruebe otra fecha u otro medico.</p>
-    <ul class="horarios">
-      <li *ngFor="let horario of horariosLibres">
-        <button type="button" (click)="reservar(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
-      </li>
-    </ul>
+  <ng-container *ngIf="buscado && !turnoElegido">
+    <h3>Turnos disponibles el {{ fechaLarga(fecha) }}</h3>
+    <p class="aviso" *ngIf="horariosLibres.length === 0">No quedan turnos libres ese día. Pruebe otra fecha u otro médico.</p>
+    <div class="franja" *ngIf="turnosManana.length">
+      <h4>Mañana</h4>
+      <ul class="horarios">
+        <li *ngFor="let horario of turnosManana">
+          <button type="button" (click)="elegirTurno(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
+        </li>
+      </ul>
+    </div>
+    <div class="franja" *ngIf="turnosTarde.length">
+      <h4>Tarde</h4>
+      <ul class="horarios">
+        <li *ngFor="let horario of turnosTarde">
+          <button type="button" (click)="elegirTurno(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
+        </li>
+      </ul>
+    </div>
   </ng-container>
+
+  <div class="confirmacion" *ngIf="turnoElegido as t">
+    <h3>Confirme su cita</h3>
+    <dl class="detalle">
+      <dt>Especialidad</dt>
+      <dd>{{ especialidadElegida?.nombre }}</dd>
+      <dt>Médico</dt>
+      <dd>{{ medicoElegido?.nombres }} {{ medicoElegido?.apellidos }}</dd>
+      <dt>Fecha</dt>
+      <dd>{{ fechaLarga(t) }}</dd>
+      <dt>Hora</dt>
+      <dd>{{ hora(t) }} (turno de 30 minutos)</dd>
+      <dt>Motivo</dt>
+      <dd>{{ motivo || '-' }}</dd>
+    </dl>
+    <div class="acciones">
+      <button type="button" class="primario" (click)="confirmar()" [disabled]="cargando">Confirmar reserva</button>
+      <button type="button" (click)="turnoElegido = null">Elegir otro turno</button>
+    </div>
+  </div>
 </section>

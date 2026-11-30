@@ -68,7 +68,7 @@ jobs:
       - name: Prueba de humo (catalogo, login y agenda sobre PostgreSQL)
         run: |
           set -e
-          curl -fsS http://localhost:8081/api/especialidades | grep -q 'Pediatria'
+          curl -fsS http://localhost:8081/api/especialidades | grep -q 'Pediatr'
           TOKEN=$(curl -fsS -X POST http://localhost:8081/api/auth/login -H 'Content-Type: application/json' \
                   -d '{"usuario":"recepcion","clave":"recepcion123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
           test -n "$TOKEN"

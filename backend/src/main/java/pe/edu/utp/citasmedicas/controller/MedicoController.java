@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.utp.citasmedicas.dto.HorarioRequest;
+import pe.edu.utp.citasmedicas.dto.HorarioResumen;
 import pe.edu.utp.citasmedicas.dto.MedicoRequest;
 import pe.edu.utp.citasmedicas.model.HorarioAtencion;
 import pe.edu.utp.citasmedicas.model.Medico;
@@ -61,6 +62,12 @@ public class MedicoController {
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         administracion.eliminarMedico(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Bloques de atención de todos los médicos, con el id de cada uno. */
+    @GetMapping("/horarios")
+    public List<HorarioResumen> todosLosHorarios() {
+        return administracion.todosLosHorarios();
     }
 
     /** Bloques de atencion del medico (dia de la semana y rango de horas). */

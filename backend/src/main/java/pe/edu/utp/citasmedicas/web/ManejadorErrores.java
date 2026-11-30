@@ -57,7 +57,7 @@ public class ManejadorErrores {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, String>> accesoDenegado(AccessDeniedException e) {
         String mensaje = e.getMessage() == null || e.getMessage().startsWith("Access Denied")
-                ? "No tiene permiso para esta operacion." : e.getMessage();
+                ? "No tiene permiso para esta operación." : e.getMessage();
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensaje", mensaje));
     }
 }

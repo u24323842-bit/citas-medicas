@@ -13,4 +13,6 @@ public interface HorarioAtencionRepository extends JpaRepository<HorarioAtencion
     List<HorarioAtencion> findByMedicoIdAndDiaSemanaOrderByHoraInicio(Long medicoId, DayOfWeek diaSemana);
 
     void deleteByMedicoId(Long medicoId);
+
+    List<HorarioAtencion> findAllByOrderByMedicoIdAscDiaSemanaAscHoraInicioAsc();
 }

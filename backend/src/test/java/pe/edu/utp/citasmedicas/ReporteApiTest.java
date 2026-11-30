@@ -72,11 +72,11 @@ class ReporteApiTest {
                 .andExpect(jsonPath("$.tasaCancelacion", is(33.3)))
                 .andExpect(jsonPath("$.tasaAtencion", is(33.3)))
                 .andExpect(jsonPath("$.pacientesNuevos", is(0)))
-                .andExpect(jsonPath("$.porEspecialidad[0].nombre", is("Pediatria")))
+                .andExpect(jsonPath("$.porEspecialidad[0].nombre", is("Pediatría")))
                 .andExpect(jsonPath("$.porEspecialidad[0].total", is(2)))
                 .andExpect(jsonPath("$.porEspecialidad[0].canceladas", is(1)))
-                .andExpect(jsonPath("$.porMedico[*].nombre", hasItems("Carlos Ramos Diaz", "Lucia Paredes Soto", "Jorge Mendoza Rios")))
-                .andExpect(jsonPath("$.porMedico[?(@.nombre=='Carlos Ramos Diaz')].atendidas", contains(1)))
+                .andExpect(jsonPath("$.porMedico[*].nombre", hasItems("Carlos Ramos Díaz", "Lucía Paredes Soto", "Jorge Mendoza Ríos")))
+                .andExpect(jsonPath("$.porMedico[?(@.nombre=='Carlos Ramos Díaz')].atendidas", contains(1)))
                 .andExpect(jsonPath("$.porDia", hasSize(2)))
                 .andExpect(jsonPath("$.porDia[0].fecha", is(dia.toString())))
                 .andExpect(jsonPath("$.porDia[0].total", is(2)));
@@ -99,7 +99,7 @@ class ReporteApiTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("citas_" + desde)))
                 .andReturn().getResponse().getContentAsString();
-        assertTrue(csv.contains("Codigo;Fecha;Hora;Paciente;DNI;Especialidad;Medico;Estado;Motivo"));
+        assertTrue(csv.contains("Código;Fecha;Hora;Paciente;DNI;Especialidad;Médico;Estado;Motivo"));
         assertTrue(csv.lines().count() == 4, "cabecera + 3 citas");
         assertTrue(csv.contains("ATENDIDA") && csv.contains("CANCELADA"));
     }
