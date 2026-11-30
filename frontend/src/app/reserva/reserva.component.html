@@ -1,37 +1,49 @@
-<h2>Reservar una cita</h2>
+<section class="tarjeta" *ngIf="paciente">
+  <h2>Reservar una cita</h2>
+  <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }})</p>
 
-<form (ngSubmit)="buscarDisponibilidad()">
-  <label>
-    Especialidad
-    <select [(ngModel)]="especialidadId" name="especialidad">
-      <option [value]="0">Seleccione...</option>
-      <option [value]="1">Medicina general</option>
-      <option [value]="2">Pediatria</option>
-      <option [value]="3">Ginecologia</option>
-      <option [value]="4">Odontologia</option>
-    </select>
-  </label>
+  <form (ngSubmit)="buscarDisponibilidad()" class="formulario">
+    <label>
+      Especialidad
+      <select [(ngModel)]="especialidadId" name="especialidad" (ngModelChange)="cambiarEspecialidad()">
+        <option [ngValue]="0">Seleccione...</option>
+        <option *ngFor="let e of especialidades" [ngValue]="e.id">{{ e.nombre }}</option>
+      </select>
+    </label>
 
-  <label>
-    Medico
-    <select [(ngModel)]="medicoId" name="medico">
-      <option [value]="0">Seleccione...</option>
-    </select>
-  </label>
+    <label>
+      Medico
+      <select [(ngModel)]="medicoId" name="medico" [disabled]="!medicos.length">
+        <option [ngValue]="0">{{ medicos.length ? 'Seleccione...' : 'Elija primero la especialidad' }}</option>
+        <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.nombres }} {{ m.apellidos }} ({{ m.colegiatura }})</option>
+      </select>
+    </label>
 
-  <label>
-    Fecha
-    <input type="date" [(ngModel)]="fecha" name="fecha">
-  </label>
+    <label>
+      Fecha
+      <input type="date" [(ngModel)]="fecha" name="fecha" [min]="fechaMinima">
+    </label>
 
-  <button type="submit">Buscar disponibilidad</button>
-</form>
+    <label>
+      Motivo (opcional)
+      <input type="text" [(ngModel)]="motivo" name="motivo" maxlength="250" placeholder="Ej. control, dolor de muela">
+    </label>
 
-<p *ngIf="mensaje">{{ mensaje }}</p>
+    <div class="acciones">
+      <button type="submit" class="primario" [disabled]="cargando">Buscar disponibilidad</button>
+    </div>
+  </form>
 
-<ul class="horarios">
-  <li *ngFor="let horario of horariosLibres">
-    {{ horario }}
-    <button (click)="reservar(horario)">Reservar</button>
-  </li>
-</ul>
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <ng-container *ngIf="buscado">
+    <h3>Horarios disponibles</h3>
+    <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese dia. Pruebe otra fecha u otro medico.</p>
+    <ul class="horarios">
+      <li *ngFor="let horario of horariosLibres">
+        <button type="button" (click)="reservar(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
+      </li>
+    </ul>
+  </ng-container>
+</section>
