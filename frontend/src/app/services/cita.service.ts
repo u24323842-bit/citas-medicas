@@ -20,9 +20,16 @@ export class CitaService {
     return this.http.get<Cita[]>(this.api, { params: { dni } });
   }
 
-  /** Agenda del dia para el panel de recepcion (fecha AAAA-MM-DD). */
-  agendaDelDia(fecha: string): Observable<Cita[]> {
-    return this.http.get<Cita[]>(this.api, { params: { fecha } });
+  /** Agenda del dia (fecha AAAA-MM-DD), con filtros opcionales por medico y estado. */
+  agendaDelDia(fecha: string, medicoId?: number, estado?: EstadoCita): Observable<Cita[]> {
+    const params: Record<string, string | number> = { fecha };
+    if (medicoId) {
+      params['medicoId'] = medicoId;
+    }
+    if (estado) {
+      params['estado'] = estado;
+    }
+    return this.http.get<Cita[]>(this.api, { params });
   }
 
   /** Horarios libres (ISO) de un medico en una fecha AAAA-MM-DD. */

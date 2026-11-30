@@ -18,8 +18,12 @@ import { SesionService } from './services/sesion.service';
             <a routerLink="/reserva" routerLinkActive="activo">Reservar cita</a>
             <a routerLink="/mis-citas" routerLinkActive="activo">Mis citas</a>
           </ng-container>
-          <ng-container *ngIf="s.rol !== 'PACIENTE'">
-            <a routerLink="/recepcion" routerLinkActive="activo">Agenda del dia</a>
+          <ng-container *ngIf="s.rol === 'MEDICO'">
+            <a routerLink="/recepcion" routerLinkActive="activo">Mi agenda</a>
+          </ng-container>
+          <ng-container *ngIf="s.rol === 'RECEPCIONISTA' || s.rol === 'ADMIN'">
+            <a routerLink="/recepcion" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Agenda del dia</a>
+            <a routerLink="/recepcion/ventanilla" routerLinkActive="activo">Ventanilla</a>
           </ng-container>
           <ng-container *ngIf="s.rol === 'ADMIN'">
             <a routerLink="/admin/especialidades" routerLinkActive="activo">Especialidades</a>

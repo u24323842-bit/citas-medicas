@@ -1,11 +1,31 @@
 <section class="tarjeta">
-  <h2>Panel de recepcion</h2>
-  <p class="ayuda">Agenda del dia de la Clinica Vitalis. {{ resumen }}.</p>
+  <h2>{{ esMedico ? 'Mi agenda' : 'Agenda del dia' }}</h2>
+  <p class="ayuda">
+    <ng-container *ngIf="esMedico; else textoRecepcion">Citas programadas con usted. {{ resumen }}.</ng-container>
+    <ng-template #textoRecepcion>Agenda de la Clinica Vitalis. {{ resumen }}. Para registrar pacientes y reservar en ventanilla use <a routerLink="/recepcion/ventanilla">Ventanilla</a>.</ng-template>
+  </p>
 
   <form class="fila" (ngSubmit)="cargar()">
     <label>
       Fecha
       <input type="date" [(ngModel)]="fecha" name="fecha" (change)="cargar()">
+    </label>
+    <label *ngIf="!esMedico">
+      Medico
+      <select [(ngModel)]="medicoId" name="medicoId" (ngModelChange)="cargar()">
+        <option [ngValue]="0">Todos</option>
+        <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.apellidos }}, {{ m.nombres }} ({{ m.especialidad.nombre }})</option>
+      </select>
+    </label>
+    <label>
+      Estado
+      <select [(ngModel)]="estado" name="estado" (ngModelChange)="cargar()">
+        <option value="">Todos</option>
+        <option value="RESERVADA">Reservada</option>
+        <option value="CONFIRMADA">Confirmada</option>
+        <option value="ATENDIDA">Atendida</option>
+        <option value="CANCELADA">Cancelada</option>
+      </select>
     </label>
     <button type="submit">Actualizar</button>
   </form>
@@ -13,14 +33,17 @@
   <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
+  <app-reprogramar *ngIf="!esMedico" [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
+
   <table *ngIf="citas.length > 0">
     <thead>
       <tr>
         <th>Hora</th>
         <th>Paciente</th>
         <th>DNI</th>
-        <th>Especialidad</th>
-        <th>Medico</th>
+        <th *ngIf="!esMedico">Especialidad</th>
+        <th *ngIf="!esMedico">Medico</th>
+        <th>Motivo</th>
         <th>Estado</th>
         <th>Acciones</th>
       </tr>
@@ -30,12 +53,18 @@
         <td>{{ hora(c.fechaHora) }}</td>
         <td>{{ c.pacienteNombre }}</td>
         <td>{{ c.pacienteDni }}</td>
-        <td>{{ c.especialidad }}</td>
-        <td>{{ c.medicoNombre }}</td>
+        <td *ngIf="!esMedico">{{ c.especialidad }}</td>
+        <td *ngIf="!esMedico">{{ c.medicoNombre }}</td>
+        <td>{{ c.motivo || '-' }}</td>
         <td><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></td>
         <td class="acciones-fila">
           <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')">Confirmar</button>
           <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')">Atendida</button>
+          <ng-container *ngIf="!esMedico">
+            <button type="button" *ngIf="activa(c)" (click)="iniciarReprogramacion(c)">Reprogramar</button>
+            <button type="button" *ngIf="activa(c)" class="peligro" (click)="cancelar(c)">Cancelar</button>
+            <a class="enlace-boton" [routerLink]="['/citas', c.id]">Comprobante</a>
+          </ng-container>
         </td>
       </tr>
     </tbody>
