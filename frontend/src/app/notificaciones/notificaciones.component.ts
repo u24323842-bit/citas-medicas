@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { Notificacion, NotificacionService } from '../services/notificacion.service';
 import { mensajeDeError } from '../services/errores';
+import { PaginadorComponent, coincide, paginar } from '../compartido/paginador.component';
 
 const NOMBRE_TIPO: Record<string, string> = {
   CONFIRMACION: 'Confirmación',
@@ -14,24 +15,30 @@ const NOMBRE_TIPO: Record<string, string> = {
 };
 
 /**
- * Registro de correos emitidos por el sistema (CU-07), para recepcion y
- * administracion: que se envio, a quien, cuando y con que resultado.
+ * Registro de correos emitidos por el sistema (CU-07), para recepción y
+ * administración: qué se envió, a quién, cuándo y con qué resultado.
  */
 @Component({
   selector: 'app-notificaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PaginadorComponent],
   templateUrl: './notificaciones.component.html'
 })
 export class NotificacionesComponent implements OnInit {
 
   desde = '';
   hasta = '';
+  filtro = '';
+  tipoFiltro = '';
+  pagina = 1;
+  porPagina = 20;
   lista: Notificacion[] = [];
   abierta: Notificacion | null = null;
   servidorDeCorreo: boolean | null = null;
   mensaje = '';
   error = '';
+
+  readonly tipos = Object.entries(NOMBRE_TIPO).map(([valor, texto]) => ({ valor, texto }));
 
   constructor(private notificaciones: NotificacionService) {}
 
@@ -46,9 +53,22 @@ export class NotificacionesComponent implements OnInit {
   cargar(): void {
     this.error = '';
     this.notificaciones.listar(this.desde || undefined, this.hasta || undefined).subscribe({
-      next: (lista) => this.lista = lista,
+      next: (lista) => {
+        this.lista = lista;
+        this.pagina = 1;
+      },
       error: (e) => this.error = mensajeDeError(e)
     });
+  }
+
+  get filtradas(): Notificacion[] {
+    return this.lista
+      .filter((n) => !this.tipoFiltro || n.tipo === this.tipoFiltro)
+      .filter((n) => coincide(this.filtro, n.pacienteNombre, n.destinatario, n.asunto, n.citaId));
+  }
+
+  get visibles(): Notificacion[] {
+    return paginar(this.filtradas, this.pagina, this.porPagina);
   }
 
   ejecutarRecordatorios(): void {
