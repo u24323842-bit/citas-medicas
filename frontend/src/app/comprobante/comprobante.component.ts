@@ -36,6 +36,11 @@ export class ComprobanteComponent implements OnInit {
     });
   }
 
+  /** Codigo de seis digitos, como en el comprobante impreso del sistema anterior. */
+  get codigo(): string {
+    return String(this.cita?.id ?? '').padStart(6, '0');
+  }
+
   get volverA(): string {
     return this.sesion.tiene('PACIENTE') ? '/mis-citas' : '/recepcion';
   }
