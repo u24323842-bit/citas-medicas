@@ -70,7 +70,7 @@ public class CitaService {
         Paciente paciente = pacienteRepository.findById(datos.getPacienteId())
                 .orElseThrow(() -> new NoSuchElementException("El paciente no existe."));
         Medico medico = medicoRepository.findById(datos.getMedicoId())
-                .orElseThrow(() -> new NoSuchElementException("El medico no existe."));
+                .orElseThrow(() -> new NoSuchElementException("El médico no existe."));
         LocalDateTime fechaHora = datos.getFechaHora();
 
         if (fechaHora.isBefore(LocalDateTime.now())) {
@@ -83,7 +83,7 @@ public class CitaService {
         if (existente.isPresent()) {
             cita = existente.get();
             if (cita.getEstado() != EstadoCita.CANCELADA) {
-                throw new IllegalStateException("El medico ya tiene una cita registrada en ese horario.");
+                throw new IllegalStateException("El médico ya tiene una cita registrada en ese horario.");
             }
         } else {
             cita = new Cita();
@@ -106,7 +106,7 @@ public class CitaService {
     @Transactional(readOnly = true)
     public List<LocalDateTime> disponibilidad(Long medicoId, LocalDate fecha) {
         if (!medicoRepository.existsById(medicoId)) {
-            throw new NoSuchElementException("El medico no existe.");
+            throw new NoSuchElementException("El médico no existe.");
         }
         List<HorarioAtencion> bloques =
                 horarioRepository.findByMedicoIdAndDiaSemanaOrderByHoraInicio(medicoId, fecha.getDayOfWeek());
@@ -158,7 +158,7 @@ public class CitaService {
         Optional<Cita> ocupada = citaRepository.findByMedicoIdAndFechaHora(
                 cita.getMedico().getId(), nuevaFechaHora);
         if (ocupada.isPresent() && ocupada.get().getEstado() != EstadoCita.CANCELADA) {
-            throw new IllegalStateException("El nuevo horario ya esta ocupado.");
+            throw new IllegalStateException("El nuevo horario ya está ocupado.");
         }
         ocupada.ifPresent(citaRepository::delete);
         cita.setFechaHora(nuevaFechaHora);
@@ -180,7 +180,7 @@ public class CitaService {
             throw new IllegalStateException("Una cita atendida no se puede cancelar.");
         }
         if (cita.getEstado() == EstadoCita.CANCELADA) {
-            throw new IllegalStateException("La cita ya esta cancelada.");
+            throw new IllegalStateException("La cita ya está cancelada.");
         }
         if (exigirAnticipacion) {
             validarAnticipacion(cita, "cancelar");
@@ -196,10 +196,10 @@ public class CitaService {
     public CitaResponse cambiarEstado(Long id, EstadoCita nuevoEstado) {
         Cita cita = buscar(id);
         if (cita.getEstado() == EstadoCita.CANCELADA) {
-            throw new IllegalStateException("La cita esta cancelada.");
+            throw new IllegalStateException("La cita está cancelada.");
         }
         if (nuevoEstado != EstadoCita.CONFIRMADA && nuevoEstado != EstadoCita.ATENDIDA) {
-            throw new IllegalArgumentException("Desde recepcion solo se confirma o se marca como atendida.");
+            throw new IllegalArgumentException("Desde recepción solo se confirma o se marca como atendida.");
         }
         cita.setEstado(nuevoEstado);
         return CitaResponse.de(citaRepository.save(cita));
@@ -229,7 +229,7 @@ public class CitaService {
             throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
         }
         if (hasta.isAfter(desde.plusDays(31))) {
-            throw new IllegalArgumentException("El rango maximo de la agenda es de 31 dias.");
+            throw new IllegalArgumentException("El rango máximo de la agenda es de 31 días.");
         }
         return citaRepository.findByFechaHoraBetweenOrderByFechaHora(
                         desde.atStartOfDay(), hasta.atTime(LocalTime.MAX))
@@ -257,7 +257,7 @@ public class CitaService {
     private void validarAnticipacion(Cita cita, String accion) {
         if (cita.getFechaHora().isBefore(LocalDateTime.now().plusHours(anticipacionHoras))) {
             throw new IllegalStateException("Solo puede " + accion + " con al menos " + anticipacionHoras
-                    + " horas de anticipacion. Para casos especiales comuniquese con recepcion.");
+                    + " horas de anticipación. Para casos especiales comuníquese con recepción.");
         }
     }
 
@@ -276,7 +276,7 @@ public class CitaService {
                 horarioRepository.findByMedicoIdAndDiaSemanaOrderByHoraInicio(medicoId, fechaHora.getDayOfWeek());
         boolean atiende = bloques.stream().anyMatch(b -> b.contiene(hora));
         if (!atiende) {
-            throw new IllegalArgumentException("El medico no atiende en ese dia y horario.");
+            throw new IllegalArgumentException("El médico no atiende en ese día y horario.");
         }
     }
 }

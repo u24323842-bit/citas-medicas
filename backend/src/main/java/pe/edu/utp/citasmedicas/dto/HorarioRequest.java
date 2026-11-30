@@ -8,7 +8,7 @@ import java.time.LocalTime;
 /** Un bloque de atencion: dia de la semana y rango de horas (formato HH:mm). */
 public class HorarioRequest {
 
-    @NotNull(message = "El dia de la semana es obligatorio.")
+    @NotNull(message = "El día de la semana es obligatorio.")
     private DayOfWeek diaSemana;
 
     @NotNull(message = "La hora de inicio es obligatoria.")

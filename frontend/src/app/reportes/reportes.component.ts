@@ -39,7 +39,7 @@ export class ReportesComponent implements OnInit {
   generar(): void {
     this.error = '';
     if (!this.desde || !this.hasta) {
-      this.error = 'Indique el periodo.';
+      this.error = 'Indique el período.';
       return;
     }
     this.cargando = true;

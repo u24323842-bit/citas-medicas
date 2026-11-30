@@ -12,7 +12,7 @@ import pe.edu.utp.citasmedicas.model.Rol;
 public class UsuarioRequest {
 
     @NotBlank(message = "El nombre de usuario es obligatorio.")
-    @Pattern(regexp = "[a-z0-9._-]{3,60}", message = "El usuario solo admite minusculas, numeros, punto, guion y guion bajo (3 a 60).")
+    @Pattern(regexp = "[a-z0-9._-]{3,60}", message = "El usuario solo admite minúsculas, numeros, punto, guión y guión bajo (3 a 60).")
     private String usuario;
 
     @NotBlank(message = "El nombre es obligatorio.")
@@ -21,7 +21,7 @@ public class UsuarioRequest {
 
     private Rol rol;
 
-    @Size(min = 6, max = 60, message = "La contrasena debe tener entre 6 y 60 caracteres.")
+    @Size(min = 6, max = 60, message = "La contraseña debe tener entre 6 y 60 caracteres.")
     private String clave;
 
     private Boolean activo;

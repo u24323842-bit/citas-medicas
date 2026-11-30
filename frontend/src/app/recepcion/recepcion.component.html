@@ -1,15 +1,15 @@
 <section class="tarjeta">
-  <h2>{{ esMedico ? 'Mi agenda' : 'Agenda del dia' }}</h2>
+  <h2>{{ esMedico ? 'Mi agenda' : 'Agenda del día' }}</h2>
   <p class="ayuda">
     <ng-container *ngIf="esMedico; else textoRecepcion">Citas programadas con usted. {{ resumen }}.</ng-container>
-    <ng-template #textoRecepcion>Agenda de la Clinica Vitalis. {{ resumen }}. Para registrar pacientes y reservar en ventanilla use <a routerLink="/recepcion/ventanilla">Ventanilla</a>.</ng-template>
+    <ng-template #textoRecepcion>Agenda de la Clínica Vitalis. {{ resumen }}. Para registrar pacientes y reservar en ventanilla use <a routerLink="/recepcion/ventanilla">Ventanilla</a>.</ng-template>
   </p>
 
   <form class="fila" (ngSubmit)="cargar()">
     <label>
       Vista
       <span class="segmento">
-        <button type="button" [class.activo]="vista === 'dia'" (click)="cambiarVista('dia')">Dia</button>
+        <button type="button" [class.activo]="vista === 'dia'" (click)="cambiarVista('dia')">Día</button>
         <button type="button" [class.activo]="vista === 'semana'" (click)="cambiarVista('semana')">Semana</button>
       </span>
     </label>
@@ -22,7 +22,7 @@
       <button type="button" (click)="moverSemana(1)" title="Semana siguiente">&rsaquo;</button>
     </ng-container>
     <label *ngIf="!esMedico">
-      Medico
+      Médico
       <select [(ngModel)]="medicoId" name="medicoId" (ngModelChange)="cargar()">
         <option [ngValue]="0">Todos</option>
         <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.apellidos }}, {{ m.nombres }} ({{ m.especialidad.nombre }})</option>
@@ -57,7 +57,7 @@
             <th>Paciente</th>
             <th>DNI</th>
             <th *ngIf="!esMedico">Especialidad</th>
-            <th *ngIf="!esMedico">Medico</th>
+            <th *ngIf="!esMedico">Médico</th>
             <th>Motivo</th>
             <th>Estado</th>
             <th>Acciones</th>

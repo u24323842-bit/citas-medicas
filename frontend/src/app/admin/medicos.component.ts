@@ -4,12 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { Especialidad, Medico } from '../models/catalogo';
-import { MedicoRequest } from '../models/admin';
+import { MedicoRequest, resumenHorario } from '../models/admin';
 import { AdminService } from '../services/admin.service';
 import { CatalogoService } from '../services/catalogo.service';
 import { mensajeDeError } from '../services/errores';
 
-/** Administracion: medicos de la clinica y su cuenta de acceso (CU-08). */
+/** Médicos de una especialidad, para la tabla agrupada. */
+interface GrupoEspecialidad {
+  nombre: string;
+  medicos: Medico[];
+}
+
+/** Administración: médicos de la clínica y su cuenta de acceso (CU-08). */
 @Component({
   selector: 'app-admin-medicos',
   standalone: true,
@@ -20,6 +26,9 @@ export class MedicosComponent implements OnInit {
 
   medicos: Medico[] = [];
   especialidades: Especialidad[] = [];
+  horarios = new Map<number, string>();
+  filtro = '';
+  especialidadFiltro = 0;
   editandoId: number | null = null;
   form: MedicoRequest = this.vacio();
   mensaje = '';
@@ -42,6 +51,54 @@ export class MedicosComponent implements OnInit {
       next: (lista) => this.medicos = lista,
       error: (e) => this.error = mensajeDeError(e)
     });
+    this.admin.todosLosHorarios().subscribe({
+      next: (bloques) => {
+        const porMedico = new Map<number, typeof bloques>();
+        for (const b of bloques) {
+          porMedico.set(b.medicoId, [...(porMedico.get(b.medicoId) ?? []), b]);
+        }
+        this.horarios = new Map([...porMedico].map(([id, lista]) => [id, resumenHorario(lista)]));
+      },
+      error: () => this.horarios = new Map()
+    });
+  }
+
+  /** Médicos que pasan el buscador y el filtro de especialidad, agrupados por especialidad. */
+  get grupos(): GrupoEspecialidad[] {
+    const texto = this.filtro.trim().toLowerCase();
+    const filtrados = this.medicos.filter((m) =>
+      (!this.especialidadFiltro || m.especialidad.id === this.especialidadFiltro) &&
+      (!texto || `${m.nombres} ${m.apellidos} ${m.apellidos} ${m.nombres} ${m.dni} ${m.colegiatura}`.toLowerCase().includes(texto))
+    );
+    const porEspecialidad = new Map<string, Medico[]>();
+    for (const m of filtrados) {
+      porEspecialidad.set(m.especialidad.nombre, [...(porEspecialidad.get(m.especialidad.nombre) ?? []), m]);
+    }
+    return [...porEspecialidad.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([nombre, medicos]) => ({ nombre, medicos: medicos.sort((a, b) => a.apellidos.localeCompare(b.apellidos)) }));
+  }
+
+  get totalFiltrado(): number {
+    return this.grupos.reduce((n, g) => n + g.medicos.length, 0);
+  }
+
+  get resumen(): string {
+    const especialidadesConMedicos = new Set(this.medicos.map((m) => m.especialidad.id)).size;
+    return `${this.medicos.length} médicos en ${especialidadesConMedicos} especialidades`;
+  }
+
+  horarioDe(m: Medico): string {
+    return this.horarios.get(m.id) ?? 'Sin horario definido';
+  }
+
+  sinHorario(m: Medico): boolean {
+    return !this.horarios.has(m.id);
+  }
+
+  limpiarFiltros(): void {
+    this.filtro = '';
+    this.especialidadFiltro = 0;
   }
 
   nuevo(): void {
@@ -72,7 +129,11 @@ export class MedicosComponent implements OnInit {
     this.mensaje = '';
     this.error = '';
     if (!/^\d{8}$/.test(this.form.dni)) {
-      this.error = 'El DNI debe tener 8 digitos.';
+      this.error = 'El DNI debe tener 8 dígitos.';
+      return;
+    }
+    if (!this.form.colegiatura.trim()) {
+      this.error = 'Indique la colegiatura (por ejemplo CMP 012345).';
       return;
     }
     if (!this.form.especialidadId) {
@@ -80,7 +141,7 @@ export class MedicosComponent implements OnInit {
       return;
     }
     if (this.form.clave && this.form.clave.length < 6) {
-      this.error = 'La contrasena debe tener al menos 6 caracteres.';
+      this.error = 'La contraseña debe tener al menos 6 caracteres.';
       return;
     }
     const datos: MedicoRequest = { ...this.form, clave: this.form.clave || undefined };
@@ -93,8 +154,8 @@ export class MedicosComponent implements OnInit {
         this.cargando = false;
         this.mensaje = this.editandoId
           ? `Datos de ${m.nombres} ${m.apellidos} actualizados.`
-          : `Medico ${m.nombres} ${m.apellidos} registrado. Su usuario es el DNI ${m.dni}` +
-            (datos.clave ? '.' : ' con la contrasena inicial "medico123".') + ' Defina ahora su horario de atencion.';
+          : `Médico ${m.nombres} ${m.apellidos} registrado. Su usuario es el DNI ${m.dni}` +
+            (datos.clave ? '.' : ' con la contraseña inicial "medico123".') + ' Defina ahora su horario de atención.';
         this.cerrar();
         this.cargar();
       },
@@ -106,14 +167,14 @@ export class MedicosComponent implements OnInit {
   }
 
   eliminar(m: Medico): void {
-    if (!confirm(`¿Eliminar al medico ${m.nombres} ${m.apellidos} y su cuenta de acceso?`)) {
+    if (!confirm(`¿Eliminar al médico ${m.nombres} ${m.apellidos} y su cuenta de acceso?`)) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.admin.eliminarMedico(m.id).subscribe({
       next: () => {
-        this.mensaje = `Medico ${m.nombres} ${m.apellidos} eliminado.`;
+        this.mensaje = `Médico ${m.nombres} ${m.apellidos} eliminado.`;
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)

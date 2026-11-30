@@ -5,15 +5,16 @@ import { RouterLink } from '@angular/router';
 
 import { Especialidad, Medico } from '../models/catalogo';
 import { Sesion } from '../models/sesion';
-import { resumenHorario } from '../models/admin';
+import { DIAS, HorarioAtencion, nombreDia, resumenHorario } from '../models/admin';
 import { CatalogoService } from '../services/catalogo.service';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 
 /**
- * Portal del paciente: consulta la disponibilidad real de cada medico
- * y reserva la cita sin pasar por recepcion. Requiere sesion de paciente.
+ * Portal del paciente: reserva en cuatro pasos (especialidad, médico, fecha y
+ * turno) con la disponibilidad real de cada médico, y confirma antes de
+ * registrar la cita. Requiere sesión de paciente.
  */
 @Component({
   selector: 'app-reserva',
@@ -31,10 +32,12 @@ export class ReservaComponent implements OnInit {
   fecha = '';
   motivo = '';
   horarioMedico = '';
-  ultimaCitaId: number | null = null;
+  bloques: HorarioAtencion[] = [];
   fechaMinima = new Date().toISOString().substring(0, 10);
   horariosLibres: string[] = [];
   buscado = false;
+  turnoElegido: string | null = null;
+  ultimaCitaId: number | null = null;
   mensaje = '';
   error = '';
   cargando = false;
@@ -51,12 +54,42 @@ export class ReservaComponent implements OnInit {
     });
   }
 
+  /** Paso en curso del asistente: 1 especialidad, 2 médico, 3 fecha, 4 turno. */
+  get paso(): number {
+    if (!this.especialidadId) {
+      return 1;
+    }
+    if (!this.medicoId) {
+      return 2;
+    }
+    if (!this.buscado) {
+      return 3;
+    }
+    return 4;
+  }
+
+  get medicoElegido(): Medico | undefined {
+    return this.medicos.find((m) => m.id === this.medicoId);
+  }
+
+  get especialidadElegida(): Especialidad | undefined {
+    return this.especialidades.find((e) => e.id === this.especialidadId);
+  }
+
+  get turnosManana(): string[] {
+    return this.horariosLibres.filter((h) => this.hora(h) < '13:00');
+  }
+
+  get turnosTarde(): string[] {
+    return this.horariosLibres.filter((h) => this.hora(h) >= '13:00');
+  }
+
   cambiarEspecialidad(): void {
     this.medicos = [];
     this.medicoId = 0;
+    this.reiniciarTurnos();
     this.horarioMedico = '';
-    this.horariosLibres = [];
-    this.buscado = false;
+    this.bloques = [];
     if (this.especialidadId) {
       this.catalogo.medicos(this.especialidadId).subscribe({
         next: (lista) => this.medicos = lista,
@@ -65,14 +98,17 @@ export class ReservaComponent implements OnInit {
     }
   }
 
-  /** Muestra los dias y horas en que atiende el medico elegido. */
+  /** Carga los días y horas en que atiende el médico elegido. */
   cambiarMedico(): void {
+    this.reiniciarTurnos();
     this.horarioMedico = '';
-    this.horariosLibres = [];
-    this.buscado = false;
+    this.bloques = [];
     if (this.medicoId) {
       this.catalogo.horarios(this.medicoId).subscribe({
-        next: (bloques) => this.horarioMedico = resumenHorario(bloques),
+        next: (bloques) => {
+          this.bloques = bloques;
+          this.horarioMedico = resumenHorario(bloques);
+        },
         error: () => this.horarioMedico = ''
       });
     }
@@ -81,8 +117,16 @@ export class ReservaComponent implements OnInit {
   buscarDisponibilidad(): void {
     this.mensaje = '';
     this.error = '';
+    this.turnoElegido = null;
     if (!this.medicoId || !this.fecha) {
-      this.error = 'Seleccione especialidad, medico y fecha.';
+      this.error = 'Seleccione especialidad, médico y fecha.';
+      return;
+    }
+    const dia = DIAS[(new Date(this.fecha + 'T00:00:00').getDay() + 6) % 7].valor;
+    if (this.bloques.length && !this.bloques.some((b) => b.diaSemana === dia)) {
+      this.error = `El médico no atiende los días ${nombreDia(dia).toLowerCase()}. Atiende: ${this.horarioMedico}.`;
+      this.horariosLibres = [];
+      this.buscado = false;
       return;
     }
     this.cargarHorarios();
@@ -104,8 +148,14 @@ export class ReservaComponent implements OnInit {
     });
   }
 
-  reservar(horario: string): void {
-    if (!this.sesion?.pacienteId) {
+  elegirTurno(horario: string): void {
+    this.turnoElegido = horario;
+    this.mensaje = '';
+    this.error = '';
+  }
+
+  confirmar(): void {
+    if (!this.sesion?.pacienteId || !this.turnoElegido) {
       return;
     }
     this.mensaje = '';
@@ -115,19 +165,21 @@ export class ReservaComponent implements OnInit {
     this.citaService.reservar({
       pacienteId: this.sesion.pacienteId,
       medicoId: this.medicoId,
-      fechaHora: horario,
+      fechaHora: this.turnoElegido,
       motivo: this.motivo || undefined
     }).subscribe({
       next: (cita) => {
         this.cargando = false;
         this.mensaje = `Cita reservada con ${cita.medicoNombre} (${cita.especialidad}) ` +
-          `el ${this.formatear(cita.fechaHora)}. Codigo de cita: ${cita.id}.`;
+          `el ${this.formatear(cita.fechaHora)}. Código de cita: ${cita.id}.`;
         this.ultimaCitaId = cita.id;
+        this.turnoElegido = null;
         this.cargarHorarios();
       },
       error: (e) => {
         this.cargando = false;
         this.error = mensajeDeError(e);
+        this.turnoElegido = null;
         this.cargarHorarios();
       }
     });
@@ -135,6 +187,19 @@ export class ReservaComponent implements OnInit {
 
   hora(iso: string): string {
     return iso.substring(11, 16);
+  }
+
+  fechaLarga(iso: string): string {
+    const f = iso.substring(0, 10);
+    const dia = DIAS[(new Date(f + 'T00:00:00').getDay() + 6) % 7].nombre;
+    const [a, m, d] = f.split('-');
+    return `${dia} ${d}/${m}/${a}`;
+  }
+
+  private reiniciarTurnos(): void {
+    this.horariosLibres = [];
+    this.buscado = false;
+    this.turnoElegido = null;
   }
 
   private formatear(iso: string): string {

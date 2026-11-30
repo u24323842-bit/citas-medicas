@@ -68,7 +68,7 @@ public class AdministracionService {
     public void eliminarEspecialidad(Long id) {
         Especialidad e = buscarEspecialidad(id);
         if (medicos.existsByEspecialidadId(id)) {
-            throw new IllegalStateException("La especialidad tiene medicos asignados; reasignelos antes de eliminarla.");
+            throw new IllegalStateException("La especialidad tiene médicos asignados; reasignelos antes de eliminarla.");
         }
         especialidades.delete(e);
     }
@@ -89,16 +89,16 @@ public class AdministracionService {
 
     @Transactional(readOnly = true)
     public Medico medico(Long id) {
-        return medicos.findById(id).orElseThrow(() -> new NoSuchElementException("El medico no existe."));
+        return medicos.findById(id).orElseThrow(() -> new NoSuchElementException("El médico no existe."));
     }
 
     /** Crea el medico y su cuenta de acceso (usuario = DNI). */
     public Medico crearMedico(MedicoRequest datos) {
         medicos.findByDni(datos.getDni()).ifPresent(m -> {
-            throw new IllegalStateException("Ya existe un medico con DNI " + m.getDni() + ".");
+            throw new IllegalStateException("Ya existe un médico con DNI " + m.getDni() + ".");
         });
         medicos.findByColegiatura(datos.getColegiatura().trim()).ifPresent(m -> {
-            throw new IllegalStateException("La colegiatura " + m.getColegiatura() + " ya esta registrada.");
+            throw new IllegalStateException("La colegiatura " + m.getColegiatura() + " ya está registrada.");
         });
         if (usuarios.findByUsuario(datos.getDni()).isPresent()) {
             throw new IllegalStateException("Ya existe una cuenta con el usuario " + datos.getDni() + ".");
@@ -119,11 +119,11 @@ public class AdministracionService {
     public Medico editarMedico(Long id, MedicoRequest datos) {
         Medico m = medico(id);
         medicos.findByDni(datos.getDni()).filter(otro -> !Objects.equals(otro.getId(), id)).ifPresent(otro -> {
-            throw new IllegalStateException("Ya existe un medico con DNI " + otro.getDni() + ".");
+            throw new IllegalStateException("Ya existe un médico con DNI " + otro.getDni() + ".");
         });
         medicos.findByColegiatura(datos.getColegiatura().trim())
                 .filter(otro -> !Objects.equals(otro.getId(), id)).ifPresent(otro -> {
-                    throw new IllegalStateException("La colegiatura " + otro.getColegiatura() + " ya esta registrada.");
+                    throw new IllegalStateException("La colegiatura " + otro.getColegiatura() + " ya está registrada.");
                 });
         m = medicos.save(copiar(datos, m));
         // la cuenta sigue al medico: mismo usuario (DNI) y nombre actualizado
@@ -143,7 +143,7 @@ public class AdministracionService {
     public void eliminarMedico(Long id) {
         Medico m = medico(id);
         if (citas.existsByMedicoId(id)) {
-            throw new IllegalStateException("El medico tiene citas registradas; no se puede eliminar.");
+            throw new IllegalStateException("El médico tiene citas registradas; no se puede eliminar.");
         }
         usuarios.findAll().stream()
                 .filter(u -> u.getMedico() != null && Objects.equals(u.getMedico().getId(), id))
@@ -169,6 +169,12 @@ public class AdministracionService {
         return horarios.findByMedicoIdOrderByDiaSemanaAscHoraInicioAsc(medicoId);
     }
 
+    /** Bloques de atención de todos los médicos (panel de médicos). */
+    @Transactional(readOnly = true)
+    public List<HorarioResumen> todosLosHorarios() {
+        return horarios.findAllByOrderByMedicoIdAscDiaSemanaAscHoraInicioAsc().stream().map(HorarioResumen::de).toList();
+    }
+
     /** Reemplaza todos los bloques de atencion del medico por los enviados. */
     public List<HorarioAtencion> definirHorarios(Long medicoId, List<HorarioRequest> bloques) {
         Medico m = medico(medicoId);
@@ -184,7 +190,7 @@ public class AdministracionService {
                 if (otro.getDiaSemana() == b.getDiaSemana()
                         && b.getHoraInicio().isBefore(otro.getHoraFin())
                         && otro.getHoraInicio().isBefore(b.getHoraFin())) {
-                    throw new IllegalArgumentException("Hay bloques que se superponen el mismo dia.");
+                    throw new IllegalArgumentException("Hay bloques que se superponen el mismo día.");
                 }
             }
             HorarioAtencion h = new HorarioAtencion();
@@ -213,10 +219,10 @@ public class AdministracionService {
     public UsuarioResponse crearUsuario(UsuarioRequest datos) {
         if (datos.getRol() != Rol.RECEPCIONISTA && datos.getRol() != Rol.ADMIN) {
             throw new IllegalArgumentException(
-                    "Desde aqui solo se crean cuentas de recepcion o administracion; los medicos se crean en Medicos y los pacientes se registran solos.");
+                    "Desde aquí solo se crean cuentas de recepción o administración; los médicos se crean en Médicos y los pacientes se registran solos.");
         }
         if (datos.getClave() == null || datos.getClave().isBlank()) {
-            throw new IllegalArgumentException("La contrasena inicial es obligatoria.");
+            throw new IllegalArgumentException("La contraseña inicial es obligatoria.");
         }
         if (usuarios.findByUsuario(datos.getUsuario()).isPresent()) {
             throw new IllegalStateException("Ya existe el usuario " + datos.getUsuario() + ".");

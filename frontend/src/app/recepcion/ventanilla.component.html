@@ -1,11 +1,11 @@
 <section class="tarjeta">
   <h2>Ventanilla</h2>
-  <p class="ayuda">Atencion presencial o telefonica: busque al paciente por DNI, registrelo si es nuevo y reserve la cita a su nombre.</p>
+  <p class="ayuda">Atención presencial o telefonica: busque al paciente por DNI, registrelo si es nuevo y reserve la cita a su nombre.</p>
 
   <form (ngSubmit)="buscarPaciente()" class="fila" *ngIf="!paciente && !mostrarRegistro">
     <label>
       DNI del paciente
-      <input type="text" [(ngModel)]="dni" name="dni" maxlength="8" inputmode="numeric" placeholder="8 digitos" autofocus>
+      <input type="text" [(ngModel)]="dni" name="dni" maxlength="8" inputmode="numeric" placeholder="8 dígitos" autofocus>
     </label>
     <button type="submit" class="primario" [disabled]="cargando">Buscar</button>
   </form>
@@ -25,8 +25,8 @@
       <input type="text" [(ngModel)]="nuevo.apellidos" name="apellidos" maxlength="80" required>
     </label>
     <label>
-      Telefono
-      <input type="text" [(ngModel)]="nuevo.telefono" name="telefono" maxlength="9" inputmode="numeric" placeholder="9 digitos (opcional)">
+      Teléfono
+      <input type="text" [(ngModel)]="nuevo.telefono" name="telefono" maxlength="9" inputmode="numeric" placeholder="9 dígitos (opcional)">
     </label>
     <label>
       Correo
@@ -43,7 +43,7 @@
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <ng-container *ngIf="paciente">
-    <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }}, {{ paciente.telefono || 'sin telefono' }}, {{ paciente.correo }})
+    <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }}, {{ paciente.telefono || 'sin teléfono' }}, {{ paciente.correo }})
       <button type="button" (click)="cambiarPaciente()">Otro paciente</button>
     </p>
 
@@ -56,7 +56,7 @@
         </select>
       </label>
       <label>
-        Medico
+        Médico
         <select [(ngModel)]="medicoId" name="medico" [disabled]="!medicos.length" (ngModelChange)="cambiarMedico()">
           <option [ngValue]="0">{{ medicos.length ? 'Seleccione...' : 'Elija primero la especialidad' }}</option>
           <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.nombres }} {{ m.apellidos }} ({{ m.colegiatura }})</option>
@@ -78,7 +78,7 @@
 
     <ng-container *ngIf="buscado">
       <h3>Horarios disponibles</h3>
-      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese dia. Pruebe otra fecha u otro medico.</p>
+      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese día. Pruebe otra fecha u otro medico.</p>
       <ul class="horarios">
         <li *ngFor="let horario of horariosLibres">
           <button type="button" (click)="reservar(horario)" [disabled]="cargando">{{ hora(horario) }}</button>

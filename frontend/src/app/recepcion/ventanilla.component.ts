@@ -61,7 +61,7 @@ export class VentanillaComponent implements OnInit {
     this.paciente = null;
     this.mostrarRegistro = false;
     if (!/^\d{8}$/.test(this.dni)) {
-      this.error = 'Ingrese un DNI de 8 digitos.';
+      this.error = 'Ingrese un DNI de 8 dígitos.';
       return;
     }
     this.cargando = true;
@@ -75,7 +75,7 @@ export class VentanillaComponent implements OnInit {
         if (e.status === 404) {
           this.mostrarRegistro = true;
           this.nuevo = { dni: this.dni, nombres: '', apellidos: '', telefono: '', correo: '' };
-          this.aviso = 'El DNI no esta registrado. Complete la ficha del paciente.';
+          this.aviso = 'El DNI no está registrado. Complete la ficha del paciente.';
         } else {
           this.error = mensajeDeError(e);
         }
@@ -139,7 +139,7 @@ export class VentanillaComponent implements OnInit {
   buscarDisponibilidad(): void {
     this.limpiarMensajes();
     if (!this.medicoId || !this.fecha) {
-      this.error = 'Seleccione especialidad, medico y fecha.';
+      this.error = 'Seleccione especialidad, médico y fecha.';
       return;
     }
     this.cargarHorarios();

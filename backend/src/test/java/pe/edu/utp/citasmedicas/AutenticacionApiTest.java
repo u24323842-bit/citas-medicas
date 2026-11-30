@@ -40,7 +40,7 @@ class AutenticacionApiTest {
     void sinTokenLaApiRespondeNoAutorizado() throws Exception {
         mvc.perform(get("/api/citas").param("fecha", LocalDate.now().toString()))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.mensaje", containsString("iniciar sesion")));
+                .andExpect(jsonPath("$.mensaje", containsString("iniciar sesión")));
 
         mvc.perform(get("/api/pacientes").header("Authorization", "Bearer token-invalido"))
                 .andExpect(status().isUnauthorized());
@@ -55,7 +55,7 @@ class AutenticacionApiTest {
                 .andExpect(jsonPath("$.rol", is("PACIENTE")))
                 .andExpect(jsonPath("$.dni", is("12345678")))
                 .andExpect(jsonPath("$.pacienteId", notNullValue()))
-                .andExpect(jsonPath("$.nombre", is("Juan Perez Gomez")));
+                .andExpect(jsonPath("$.nombre", is("Juan Pérez Gómez")));
 
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"usuario\":\"12345678\",\"clave\":\"incorrecta\"}"))
@@ -72,7 +72,7 @@ class AutenticacionApiTest {
     @Test
     void unPacienteSeRegistraYQuedaConSesionIniciada() throws Exception {
         String registro = """
-                {"dni":"70000001","nombres":"Rosa","apellidos":"Quispe Mamani","telefono":"999888777",
+                {"dni":"70000001","nombres":"Rosa","apellidos":"Quispe Mamani","teléfono":"999888777",
                  "correo":"rosa@example.com","clave":"secreta1"}
                 """;
         String cuerpo = mvc.perform(post("/api/auth/registro").contentType(MediaType.APPLICATION_JSON).content(registro))

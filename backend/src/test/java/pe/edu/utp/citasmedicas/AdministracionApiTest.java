@@ -54,25 +54,25 @@ class AdministracionApiTest {
     void elAdministradorCreaEditaYEliminaEspecialidades() throws Exception {
         String admin = login("admin", "admin123");
         String cuerpo = mvc.perform(post("/api/especialidades").header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"Reumatologia\",\"descripcion\":\"Articulaciones\"}"))
+                        .content("{\"nombre\":\"Reumatología\",\"descripcion\":\"Articulaciones\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.nombre", is("Reumatologia")))
+                .andExpect(jsonPath("$.nombre", is("Reumatología")))
                 .andReturn().getResponse().getContentAsString();
         int id = JsonPath.read(cuerpo, "$.id");
 
         mvc.perform(post("/api/especialidades").header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"reumatologia\"}"))
+                        .content("{\"nombre\":\"reumatología\"}"))
                 .andExpect(status().isConflict());
 
         mvc.perform(put("/api/especialidades/" + id).header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"Reumatologia clinica\"}"))
+                        .content("{\"nombre\":\"Reumatología clínica\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre", is("Reumatologia clinica")));
+                .andExpect(jsonPath("$.nombre", is("Reumatología clínica")));
 
         // una especialidad con medicos no se elimina
         mvc.perform(delete("/api/especialidades/1").header("Authorization", admin))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.mensaje", containsString("medicos asignados")));
+                .andExpect(jsonPath("$.mensaje", containsString("médicos asignados")));
 
         mvc.perform(delete("/api/especialidades/" + id).header("Authorization", admin))
                 .andExpect(status().isNoContent());

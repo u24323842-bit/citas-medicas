@@ -44,7 +44,7 @@ public class AutenticacionService {
         Usuario u = usuarioRepository.findByUsuario(datos.getUsuario().trim())
                 .filter(Usuario::isActivo)
                 .filter(x -> passwordEncoder.matches(datos.getClave(), x.getClave()))
-                .orElseThrow(() -> new BadCredentialsException("Usuario o contrasena incorrectos."));
+                .orElseThrow(() -> new BadCredentialsException("Usuario o contraseña incorrectos."));
         return sesion(u);
     }
 
@@ -55,7 +55,7 @@ public class AutenticacionService {
      */
     public SesionResponse registrarPaciente(RegistroRequest datos) {
         if (usuarioRepository.findByUsuario(datos.getDni()).isPresent()) {
-            throw new IllegalStateException("El DNI " + datos.getDni() + " ya tiene una cuenta. Inicie sesion.");
+            throw new IllegalStateException("El DNI " + datos.getDni() + " ya tiene una cuenta. Inicie sesión.");
         }
         Paciente p = pacienteRepository.findByDni(datos.getDni()).orElseGet(Paciente::new);
         p.setDni(datos.getDni());
@@ -79,7 +79,7 @@ public class AutenticacionService {
     public SesionResponse sesionDe(UsuarioAutenticado actual) {
         Usuario u = usuarioRepository.findById(actual.id())
                 .filter(Usuario::isActivo)
-                .orElseThrow(() -> new BadCredentialsException("La sesion ya no es valida."));
+                .orElseThrow(() -> new BadCredentialsException("La sesión ya no es válida."));
         return sesion(u);
     }
 

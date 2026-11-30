@@ -41,21 +41,74 @@ body {
   gap: 12px 24px;
 }
 
-.barra h1 {
+.barra .marca {
   font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
   margin: 0;
 }
 
-.barra nav a {
-  color: #fff;
-  margin-right: 16px;
-  text-decoration: none;
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
+.barra nav {
+  display: flex;
+  align-items: center;
+  gap: 4px 18px;
 }
 
-.barra nav a.activo {
+.barra nav a,
+.barra nav .grupo > button {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.barra nav a.activo,
+.barra nav .grupo > button.activo {
   border-bottom-color: #fff;
+}
+
+.barra nav .grupo {
+  position: relative;
+}
+
+.barra nav .desplegable {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -12px;
+  min-width: 200px;
+  padding: 6px 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  z-index: 20;
+}
+
+.barra nav .grupo.desplegado .desplegable {
+  display: block;
+}
+
+.barra nav .desplegable a {
+  display: block;
+  padding: 8px 14px;
+  color: var(--color-primario-oscuro);
+  border: none;
+}
+
+.barra nav .desplegable a:hover,
+.barra nav .desplegable a.activo {
+  background: #e6f1f5;
+}
+
+.hamburguesa,
+.sesion-movil {
+  display: none;
 }
 
 .sesion {
@@ -518,4 +571,154 @@ pre.correo {
   height: 6px;
   border-radius: 3px;
   background: var(--color-primario);
+}
+
+/* Menú en pantallas angostas */
+@media (max-width: 860px) {
+  .hamburguesa {
+    display: inline-block;
+    margin-left: auto;
+    padding: 4px 10px;
+    font-size: 22px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+
+  .sesion {
+    display: none;
+  }
+
+  .barra nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-bottom: 8px;
+  }
+
+  .barra nav.abierto {
+    display: flex;
+  }
+
+  .barra nav .desplegable {
+    position: static;
+    display: block;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 0 0 16px;
+  }
+
+  .barra nav .desplegable a {
+    color: #fff;
+  }
+
+  .barra nav .desplegable a:hover,
+  .barra nav .desplegable a.activo {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .barra nav .grupo > button {
+    cursor: default;
+  }
+
+  .sesion-movil {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 14px;
+  }
+
+  .sesion-movil button {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Reserva por pasos */
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  color: #6b7a86;
+}
+
+.pasos li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pasos li span {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #c9d6dd;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.pasos li.actual {
+  color: var(--color-primario-oscuro);
+  font-weight: 600;
+}
+
+.pasos li.actual span {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.pasos li.hecho span {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.franja h4 {
+  margin: 14px 0 6px;
+  color: #5b6b73;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.confirmacion {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #cfe0e6;
+  border-radius: 8px;
+  background: #f4f9fb;
+}
+
+.confirmacion h3 {
+  margin-top: 0;
+}
+
+/* Panel de médicos agrupado */
+.tabla-medicos tr.grupo td {
+  background: #e6f1f5;
+  color: var(--color-primario-oscuro);
+  font-weight: 700;
+}
+
+.tabla-medicos tr.grupo small {
+  font-weight: normal;
+  color: #5b6b73;
+  margin-left: 6px;
+}
+
+.sin-horario {
+  color: #a32d2d;
+  font-style: italic;
 }

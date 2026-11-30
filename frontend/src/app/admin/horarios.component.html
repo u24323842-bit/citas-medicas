@@ -1,5 +1,5 @@
 <section class="tarjeta" *ngIf="medico">
-  <h2>Horario de atencion</h2>
+  <h2>Horario de atención</h2>
   <p class="ayuda">
     <strong>{{ medico.nombres }} {{ medico.apellidos }}</strong> ({{ medico.especialidad.nombre }}, {{ medico.colegiatura }}).
     Los turnos son de 30 minutos y solo se ofrecen dentro de estos bloques. Resumen: {{ resumen }}.
@@ -7,7 +7,7 @@
 
   <form (ngSubmit)="agregar()" class="fila">
     <label>
-      Dia
+      Día
       <select [(ngModel)]="nuevo.diaSemana" name="dia">
         <option *ngFor="let d of dias" [ngValue]="d.valor">{{ d.nombre }}</option>
       </select>
@@ -29,8 +29,8 @@
   <table class="horario-semana">
     <thead>
       <tr>
-        <th>Dia</th>
-        <th>Bloques de atencion</th>
+        <th>Día</th>
+        <th>Bloques de atención</th>
         <th></th>
       </tr>
     </thead>
@@ -53,7 +53,7 @@
 
   <div class="acciones">
     <button type="button" class="primario" (click)="guardar()" [disabled]="cargando">Guardar horario</button>
-    <a routerLink="/admin/medicos" class="enlace-boton">Volver a medicos</a>
+    <a routerLink="/admin/medicos" class="enlace-boton">Volver a médicos</a>
   </div>
 </section>
 <p class="error" *ngIf="!medico && error">{{ error }}</p>

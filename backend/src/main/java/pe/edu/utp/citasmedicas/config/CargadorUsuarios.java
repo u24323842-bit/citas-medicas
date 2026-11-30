@@ -50,7 +50,7 @@ public class CargadorUsuarios implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         crearSiFalta("admin", claveAdmin, Rol.ADMIN, "Administrador TI", null, null);
-        crearSiFalta("recepcion", "recepcion123", Rol.RECEPCIONISTA, "Recepcion Vitalis", null, null);
+        crearSiFalta("recepcion", "recepcion123", Rol.RECEPCIONISTA, "Recepción Vitalis", null, null);
 
         pacientes.findByDni("12345678").ifPresent(p ->
                 crearSiFalta(p.getDni(), "paciente123", Rol.PACIENTE,
