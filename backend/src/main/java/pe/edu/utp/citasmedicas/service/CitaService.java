@@ -212,8 +212,20 @@ public class CitaService {
     /** Agenda del dia con filtros opcionales por medico y estado (panel de recepcion y agenda del medico). */
     @Transactional(readOnly = true)
     public List<CitaResponse> agendaDelDia(LocalDate fecha, Long medicoId, EstadoCita estado) {
+        return agenda(fecha, fecha, medicoId, estado);
+    }
+
+    /** Agenda entre dos fechas (inclusive), p. ej. la semana del medico, con filtros opcionales. */
+    @Transactional(readOnly = true)
+    public List<CitaResponse> agenda(LocalDate desde, LocalDate hasta, Long medicoId, EstadoCita estado) {
+        if (hasta.isBefore(desde)) {
+            throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+        }
+        if (hasta.isAfter(desde.plusDays(31))) {
+            throw new IllegalArgumentException("El rango maximo de la agenda es de 31 dias.");
+        }
         return citaRepository.findByFechaHoraBetweenOrderByFechaHora(
-                        fecha.atStartOfDay(), fecha.atTime(LocalTime.MAX))
+                        desde.atStartOfDay(), hasta.atTime(LocalTime.MAX))
                 .stream()
                 .filter(c -> medicoId == null || c.getMedico().getId().equals(medicoId))
                 .filter(c -> estado == null || c.getEstado() == estado)

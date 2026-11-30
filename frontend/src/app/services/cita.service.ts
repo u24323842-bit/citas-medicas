@@ -22,7 +22,15 @@ export class CitaService {
 
   /** Agenda del dia (fecha AAAA-MM-DD), con filtros opcionales por medico y estado. */
   agendaDelDia(fecha: string, medicoId?: number, estado?: EstadoCita): Observable<Cita[]> {
+    return this.agenda(fecha, undefined, medicoId, estado);
+  }
+
+  /** Agenda de un dia o de un rango de fechas (inclusive), con filtros opcionales por medico y estado. */
+  agenda(fecha: string, hasta?: string, medicoId?: number, estado?: EstadoCita): Observable<Cita[]> {
     const params: Record<string, string | number> = { fecha };
+    if (hasta) {
+      params['hasta'] = hasta;
+    }
     if (medicoId) {
       params['medicoId'] = medicoId;
     }

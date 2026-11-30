@@ -26,12 +26,15 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   médico y estado (`GET /api/citas?fecha=&medicoId=&estado=`), con confirmar, atender, reprogramar y
   cancelar sin la restricción de 4 horas. Un paciente registrado en ventanilla puede crear después su
   cuenta sobre la misma ficha.
+- **Agenda del médico (CU-05, Médico):** vista de su propia agenda por día o por semana (agrupada por
+  día), con el motivo de consulta; confirma y marca como atendidas solo sus citas. La API fuerza el
+  filtro por su médico aunque pida otro (`GET /api/citas?fecha=&hasta=`, rango máximo de 31 días).
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 22 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación y recepción).
+- **Pruebas:** 23 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación, recepción y agenda del médico).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.

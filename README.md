@@ -51,7 +51,7 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (22 pruebas sobre H2):
+Pruebas automatizadas del backend (23 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -102,6 +102,11 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 - **Ventanilla** (`/recepcion/ventanilla`): busca al paciente por DNI, registra su ficha si es nuevo
   y reserva la cita a su nombre. Ese paciente puede crear luego su cuenta sobre la misma ficha.
 
+### Agenda del medico (rol MEDICO)
+
+- **Mi agenda** (`/recepcion`): sus citas del dia o de la semana, con el motivo de consulta;
+  confirma la llegada y marca la cita como atendida. Solo ve y atiende sus propias citas.
+
 ### Administracion (rol ADMIN)
 
 - **Especialidades** (`/admin/especialidades`): alta, edicion y baja (no se elimina si tiene medicos).
@@ -138,12 +143,12 @@ Los turnos duran 30 minutos y solo existen dentro de los bloques de atencion del
 | GET | /api/pacientes/{dni} | Busca un paciente por DNI (404 si no existe) |
 | POST | /api/pacientes | Recepcion registra un paciente en ventanilla (409 si el DNI ya existe) |
 | GET | /api/citas?dni= | Citas de un paciente |
-| GET | /api/citas?fecha=AAAA-MM-DD&medicoId=&estado= | Agenda del dia, filtrable por medico y estado (personal) |
+| GET | /api/citas?fecha=AAAA-MM-DD&hasta=&medicoId=&estado= | Agenda del dia o del rango (max. 31 dias), filtrable por medico y estado; el medico solo recibe la suya |
 | GET | /api/citas/{id} | Comprobante de una cita (el paciente solo las suyas) |
 | GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha (segun el horario del medico) |
 | POST | /api/citas | Reserva una cita (409 si el turno esta ocupado) |
 | PUT | /api/citas/{id}?fechaHora= | Reprograma una cita (paciente: minimo 4 h de anticipacion) |
-| PUT | /api/citas/{id}/estado?valor= | Recepcion: CONFIRMADA o ATENDIDA |
+| PUT | /api/citas/{id}/estado?valor= | Recepcion o medico (solo sus citas): CONFIRMADA o ATENDIDA |
 | DELETE | /api/citas/{id} | Cancela una cita (paciente: minimo 4 h de anticipacion) |
 | GET | /actuator/health | Estado del servicio |
 

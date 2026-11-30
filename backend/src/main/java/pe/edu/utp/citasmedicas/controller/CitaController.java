@@ -34,14 +34,15 @@ public class CitaController {
     }
 
     /**
-     * Lista citas. Con ?dni= devuelve las del paciente; con ?fecha= la agenda
-     * del dia (personal de la clinica), filtrable por ?medicoId= y ?estado=;
-     * sin parametros, todas (personal).
+     * Lista citas. Con ?dni= devuelve las del paciente; con ?fecha= (y opcionalmente
+     * ?hasta=) la agenda del dia o del rango, filtrable por ?medicoId= y ?estado=;
+     * sin parametros, todas (personal). El medico siempre recibe solo las suyas.
      */
     @GetMapping
     public List<CitaResponse> listar(
             @RequestParam(required = false) String dni,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) Long medicoId,
             @RequestParam(required = false) EstadoCita estado) {
         if (dni != null) {
@@ -49,8 +50,13 @@ public class CitaController {
             return citaService.citasDelPaciente(dni);
         }
         sesionActual.exigirPersonal();
+        // el medico solo ve su propia agenda (CU-05)
+        Long medicoFiltro = sesionActual.esMedico() ? sesionActual.actual().medicoId() : medicoId;
         if (fecha != null) {
-            return citaService.agendaDelDia(fecha, medicoId, estado);
+            return citaService.agenda(fecha, hasta != null ? hasta : fecha, medicoFiltro, estado);
+        }
+        if (sesionActual.esMedico()) {
+            return citaService.agenda(LocalDate.now(), LocalDate.now().plusDays(31), medicoFiltro, estado);
         }
         return citaService.listar();
     }
@@ -87,6 +93,10 @@ public class CitaController {
     @PutMapping("/{id}/estado")
     @PreAuthorize("hasAnyRole('RECEPCIONISTA', 'ADMIN', 'MEDICO')")
     public CitaResponse cambiarEstado(@PathVariable Long id, @RequestParam EstadoCita valor) {
+        if (sesionActual.esMedico()
+                && !java.util.Objects.equals(citaService.obtener(id).getMedicoId(), sesionActual.actual().medicoId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo puede atender sus propias citas.");
+        }
         return citaService.cambiarEstado(id, valor);
     }
 
