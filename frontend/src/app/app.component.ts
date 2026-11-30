@@ -21,6 +21,11 @@ import { SesionService } from './services/sesion.service';
           <ng-container *ngIf="s.rol !== 'PACIENTE'">
             <a routerLink="/recepcion" routerLinkActive="activo">Agenda del dia</a>
           </ng-container>
+          <ng-container *ngIf="s.rol === 'ADMIN'">
+            <a routerLink="/admin/especialidades" routerLinkActive="activo">Especialidades</a>
+            <a routerLink="/admin/medicos" routerLinkActive="activo">Medicos</a>
+            <a routerLink="/admin/usuarios" routerLinkActive="activo">Cuentas</a>
+          </ng-container>
         </nav>
         <div class="sesion">
           <ng-container *ngIf="sesion as s; else entrar">

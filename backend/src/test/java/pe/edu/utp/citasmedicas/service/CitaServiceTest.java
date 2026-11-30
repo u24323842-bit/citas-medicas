@@ -10,6 +10,7 @@ import pe.edu.utp.citasmedicas.model.EstadoCita;
 import pe.edu.utp.citasmedicas.repository.MedicoRepository;
 import pe.edu.utp.citasmedicas.repository.PacienteRepository;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -42,8 +43,17 @@ class CitaServiceTest {
         return r;
     }
 
+    /** Primer dia habil (lunes a viernes) a partir de dentro de 7 dias: el medico 1 atiende L-V de 08:00 a 14:00. */
+    private static LocalDate proximoDiaHabil() {
+        LocalDate d = LocalDate.now().plusDays(7);
+        while (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            d = d.plusDays(1);
+        }
+        return d;
+    }
+
     private LocalDateTime proximoTurno(int horas) {
-        return LocalDate.now().plusDays(7).atTime(LocalTime.of(horas, 0));
+        return proximoDiaHabil().atTime(LocalTime.of(horas, 0));
     }
 
     @Test
@@ -94,12 +104,19 @@ class CitaServiceTest {
 
     @Test
     void rechazaHorariosFueraDeAtencionYFechasPasadas() {
-        assertThrows(IllegalArgumentException.class,
-                () -> citaService.reservar(peticion(LocalDate.now().plusDays(7).atTime(21, 0))));
-        assertThrows(IllegalArgumentException.class,
-                () -> citaService.reservar(peticion(LocalDate.now().plusDays(7).atTime(9, 15))));
+        LocalDate habil = proximoDiaHabil();
+        // fuera del bloque de atencion (08:00-14:00): la tarde y la noche
+        assertThrows(IllegalArgumentException.class, () -> citaService.reservar(peticion(habil.atTime(14, 0))));
+        assertThrows(IllegalArgumentException.class, () -> citaService.reservar(peticion(habil.atTime(21, 0))));
+        // fuera de la grilla de 30 minutos
+        assertThrows(IllegalArgumentException.class, () -> citaService.reservar(peticion(habil.atTime(9, 15))));
+        // fecha pasada
         assertThrows(IllegalArgumentException.class,
                 () -> citaService.reservar(peticion(LocalDate.now().minusDays(1).atTime(9, 0))));
+        // un domingo el medico no atiende: sin turnos y sin reserva posible
+        LocalDate domingo = habil.with(java.time.temporal.TemporalAdjusters.next(DayOfWeek.SUNDAY));
+        assertTrue(citaService.disponibilidad(peticion(habil.atTime(9, 0)).getMedicoId(), domingo).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> citaService.reservar(peticion(domingo.atTime(9, 0))));
     }
 
     @Test

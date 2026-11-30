@@ -1,0 +1,59 @@
+<section class="tarjeta" *ngIf="medico">
+  <h2>Horario de atencion</h2>
+  <p class="ayuda">
+    <strong>{{ medico.nombres }} {{ medico.apellidos }}</strong> ({{ medico.especialidad.nombre }}, {{ medico.colegiatura }}).
+    Los turnos son de 30 minutos y solo se ofrecen dentro de estos bloques. Resumen: {{ resumen }}.
+  </p>
+
+  <form (ngSubmit)="agregar()" class="fila">
+    <label>
+      Dia
+      <select [(ngModel)]="nuevo.diaSemana" name="dia">
+        <option *ngFor="let d of dias" [ngValue]="d.valor">{{ d.nombre }}</option>
+      </select>
+    </label>
+    <label>
+      Desde
+      <input type="time" [(ngModel)]="nuevo.horaInicio" name="inicio" step="1800" required>
+    </label>
+    <label>
+      Hasta
+      <input type="time" [(ngModel)]="nuevo.horaFin" name="fin" step="1800" required>
+    </label>
+    <button type="submit">Agregar bloque</button>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table class="horario-semana">
+    <thead>
+      <tr>
+        <th>Dia</th>
+        <th>Bloques de atencion</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of dias">
+        <td>{{ d.nombre }}</td>
+        <td>
+          <span class="bloque" *ngFor="let b of bloquesDe(d.valor)">
+            {{ b.horaInicio }} - {{ b.horaFin }}
+            <button type="button" class="quitar" (click)="quitar(b)" title="Quitar">×</button>
+          </span>
+          <span class="ayuda" *ngIf="bloquesDe(d.valor).length === 0">No atiende</span>
+        </td>
+        <td class="acciones-fila">
+          <button type="button" *ngIf="bloquesDe(d.valor).length > 0" (click)="copiarALaSemana(d.valor)">Copiar a Lun-Vie</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="acciones">
+    <button type="button" class="primario" (click)="guardar()" [disabled]="cargando">Guardar horario</button>
+    <a routerLink="/admin/medicos" class="enlace-boton">Volver a medicos</a>
+  </div>
+</section>
+<p class="error" *ngIf="!medico && error">{{ error }}</p>

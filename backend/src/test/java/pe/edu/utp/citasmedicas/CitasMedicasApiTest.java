@@ -78,13 +78,26 @@ class CitasMedicasApiTest {
     }
 
     @Test
-    void laDisponibilidadDevuelveTurnosDeTreintaMinutos() throws Exception {
-        String fecha = java.time.LocalDate.now().plusDays(10).toString();
-        mvc.perform(get("/api/citas/disponibilidad").header("Authorization", token("12345678", "paciente123"))
+    void laDisponibilidadDevuelveTurnosDeTreintaMinutosSegunElHorarioDelMedico() throws Exception {
+        // el medico 1 atiende de lunes a viernes de 08:00 a 14:00: 12 turnos de 30 minutos
+        java.time.LocalDate habil = java.time.LocalDate.now().plusDays(10);
+        while (habil.getDayOfWeek().getValue() > 5) {
+            habil = habil.plusDays(1);
+        }
+        String fecha = habil.toString();
+        String paciente = token("12345678", "paciente123");
+        mvc.perform(get("/api/citas/disponibilidad").header("Authorization", paciente)
                         .param("medicoId", "1").param("fecha", fecha))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(24)))
-                .andExpect(jsonPath("$[0]", startsWith(fecha + "T08:00")));
+                .andExpect(jsonPath("$", hasSize(12)))
+                .andExpect(jsonPath("$[0]", startsWith(fecha + "T08:00")))
+                .andExpect(jsonPath("$[11]", startsWith(fecha + "T13:30")));
+
+        String domingo = habil.with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.SUNDAY)).toString();
+        mvc.perform(get("/api/citas/disponibilidad").header("Authorization", paciente)
+                        .param("medicoId", "1").param("fecha", domingo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

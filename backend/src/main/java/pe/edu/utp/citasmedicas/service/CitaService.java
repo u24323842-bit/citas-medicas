@@ -6,9 +6,11 @@ import pe.edu.utp.citasmedicas.dto.CitaRequest;
 import pe.edu.utp.citasmedicas.dto.CitaResponse;
 import pe.edu.utp.citasmedicas.model.Cita;
 import pe.edu.utp.citasmedicas.model.EstadoCita;
+import pe.edu.utp.citasmedicas.model.HorarioAtencion;
 import pe.edu.utp.citasmedicas.model.Medico;
 import pe.edu.utp.citasmedicas.model.Paciente;
 import pe.edu.utp.citasmedicas.repository.CitaRepository;
+import pe.edu.utp.citasmedicas.repository.HorarioAtencionRepository;
 import pe.edu.utp.citasmedicas.repository.MedicoRepository;
 import pe.edu.utp.citasmedicas.repository.PacienteRepository;
 
@@ -24,25 +26,29 @@ import java.util.Optional;
  * Logica de agendamiento de citas. Concentra la validacion de
  * disponibilidad que en el sistema heredado se hacia de forma manual
  * en recepcion, que es el origen de la duplicidad de citas.
+ *
+ * Los turnos duran 30 minutos y solo se ofrecen dentro de los bloques de
+ * atencion que el administrador define para cada medico (HorarioAtencion).
  */
 @Service
 @Transactional
 public class CitaService {
 
-    private static final LocalTime HORA_INICIO = LocalTime.of(8, 0);
-    private static final LocalTime HORA_FIN = LocalTime.of(20, 0);
     private static final int MINUTOS_POR_CITA = 30;
 
     private final CitaRepository citaRepository;
     private final PacienteRepository pacienteRepository;
     private final MedicoRepository medicoRepository;
+    private final HorarioAtencionRepository horarioRepository;
 
     public CitaService(CitaRepository citaRepository,
                        PacienteRepository pacienteRepository,
-                       MedicoRepository medicoRepository) {
+                       MedicoRepository medicoRepository,
+                       HorarioAtencionRepository horarioRepository) {
         this.citaRepository = citaRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
+        this.horarioRepository = horarioRepository;
     }
 
     /**
@@ -61,10 +67,7 @@ public class CitaService {
         if (fechaHora.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("No se puede reservar en una fecha pasada.");
         }
-        if (!esHorarioDeAtencion(fechaHora)) {
-            throw new IllegalArgumentException(
-                    "El horario de atencion es de 08:00 a 20:00 en turnos de 30 minutos.");
-        }
+        validarHorarioDeAtencion(medico.getId(), fechaHora);
 
         Optional<Cita> existente = citaRepository.findByMedicoIdAndFechaHora(medico.getId(), fechaHora);
         Cita cita;
@@ -85,28 +88,36 @@ public class CitaService {
     }
 
     /**
-     * Devuelve los horarios libres de un medico en una fecha dada
-     * (turnos de 30 minutos entre 08:00 y 20:00, sin contar las citas canceladas).
+     * Devuelve los horarios libres de un medico en una fecha dada: turnos de
+     * 30 minutos dentro de sus bloques de atencion de ese dia de la semana,
+     * sin contar las citas vigentes ni los turnos ya pasados.
      */
     @Transactional(readOnly = true)
     public List<LocalDateTime> disponibilidad(Long medicoId, LocalDate fecha) {
         if (!medicoRepository.existsById(medicoId)) {
             throw new NoSuchElementException("El medico no existe.");
         }
-        LocalDateTime desde = fecha.atTime(HORA_INICIO);
-        LocalDateTime hasta = fecha.atTime(HORA_FIN);
-
-        List<Cita> ocupadas =
-                citaRepository.findByMedicoIdAndFechaHoraBetween(medicoId, desde, hasta);
+        List<HorarioAtencion> bloques =
+                horarioRepository.findByMedicoIdAndDiaSemanaOrderByHoraInicio(medicoId, fecha.getDayOfWeek());
+        if (bloques.isEmpty()) {
+            return List.of();
+        }
+        List<Cita> ocupadas = citaRepository.findByMedicoIdAndFechaHoraBetween(
+                medicoId, fecha.atStartOfDay(), fecha.atTime(LocalTime.MAX));
+        LocalDateTime ahora = LocalDateTime.now();
 
         List<LocalDateTime> libres = new ArrayList<>();
-        for (LocalDateTime h = desde; h.isBefore(hasta); h = h.plusMinutes(MINUTOS_POR_CITA)) {
-            final LocalDateTime horario = h;
-            boolean ocupado = ocupadas.stream()
-                    .anyMatch(c -> c.getFechaHora().equals(horario)
-                            && c.getEstado() != EstadoCita.CANCELADA);
-            if (!ocupado && horario.isAfter(LocalDateTime.now())) {
-                libres.add(horario);
+        for (HorarioAtencion bloque : bloques) {
+            LocalDateTime desde = fecha.atTime(bloque.getHoraInicio());
+            LocalDateTime hasta = fecha.atTime(bloque.getHoraFin());
+            for (LocalDateTime h = desde; h.isBefore(hasta); h = h.plusMinutes(MINUTOS_POR_CITA)) {
+                final LocalDateTime horario = h;
+                boolean ocupado = ocupadas.stream()
+                        .anyMatch(c -> c.getFechaHora().equals(horario)
+                                && c.getEstado() != EstadoCita.CANCELADA);
+                if (!ocupado && horario.isAfter(ahora)) {
+                    libres.add(horario);
+                }
             }
         }
         return libres;
@@ -117,9 +128,10 @@ public class CitaService {
         if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.ATENDIDA) {
             throw new IllegalStateException("Solo se reprograman citas reservadas o confirmadas.");
         }
-        if (!esHorarioDeAtencion(nuevaFechaHora) || nuevaFechaHora.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("El nuevo horario no es valido.");
+        if (nuevaFechaHora.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("El nuevo horario ya paso.");
         }
+        validarHorarioDeAtencion(cita.getMedico().getId(), nuevaFechaHora);
         Optional<Cita> ocupada = citaRepository.findByMedicoIdAndFechaHora(
                 cita.getMedico().getId(), nuevaFechaHora);
         if (ocupada.isPresent() && ocupada.get().getEstado() != EstadoCita.CANCELADA) {
@@ -184,9 +196,17 @@ public class CitaService {
                 .orElseThrow(() -> new NoSuchElementException("La cita no existe."));
     }
 
-    private boolean esHorarioDeAtencion(LocalDateTime fechaHora) {
+    /** El turno debe caer en la grilla de 30 minutos y dentro de un bloque de atencion del medico. */
+    private void validarHorarioDeAtencion(Long medicoId, LocalDateTime fechaHora) {
         LocalTime hora = fechaHora.toLocalTime();
-        boolean enTurno = hora.getMinute() % MINUTOS_POR_CITA == 0 && hora.getSecond() == 0;
-        return enTurno && !hora.isBefore(HORA_INICIO) && hora.isBefore(HORA_FIN);
+        if (hora.getMinute() % MINUTOS_POR_CITA != 0 || hora.getSecond() != 0) {
+            throw new IllegalArgumentException("Los turnos son de 30 minutos (en punto o y media).");
+        }
+        List<HorarioAtencion> bloques =
+                horarioRepository.findByMedicoIdAndDiaSemanaOrderByHoraInicio(medicoId, fechaHora.getDayOfWeek());
+        boolean atiende = bloques.stream().anyMatch(b -> b.contiene(hora));
+        if (!atiende) {
+            throw new IllegalArgumentException("El medico no atiende en ese dia y horario.");
+        }
     }
 }

@@ -18,4 +18,6 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByPacienteDniOrderByFechaHoraDesc(String dni);
 
     List<Cita> findByFechaHoraBetweenOrderByFechaHora(LocalDateTime desde, LocalDateTime hasta);
+
+    boolean existsByMedicoId(Long medicoId);
 }
