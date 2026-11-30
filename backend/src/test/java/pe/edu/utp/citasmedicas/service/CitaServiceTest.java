@@ -39,6 +39,8 @@ class CitaServiceTest {
     private CitaRepository citaRepository;
     @Autowired
     private HorarioAtencionRepository horarioRepository;
+    @Autowired
+    private NotificacionService notificacionService;
 
     private CitaRequest peticion(LocalDateTime fechaHora) {
         CitaRequest r = new CitaRequest();
@@ -129,7 +131,7 @@ class CitaServiceTest {
     void elPacienteSoloCancelaOReprogramaConLaAnticipacionMinima() {
         // servicio con una anticipacion imposible de cumplir (un anio) para probar la regla sin depender de la hora actual
         CitaService estricto = new CitaService(citaRepository, pacienteRepository, medicoRepository,
-                horarioRepository, 24L * 365);
+                horarioRepository, notificacionService, 24L * 365);
         CitaResponse cita = estricto.reservar(peticion(proximoTurno(8)));
         LocalDateTime otroTurno = proximoDiaHabil().plusWeeks(1).atTime(8, 30);
 

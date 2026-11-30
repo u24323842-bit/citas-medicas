@@ -39,6 +39,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Notificaciones por correo (CU-07); sin SPRING_MAIL_HOST los correos solo se registran -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
         <!-- Autenticacion con token JWT y control de acceso por roles -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

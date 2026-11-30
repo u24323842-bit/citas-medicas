@@ -44,17 +44,20 @@ public class CitaService {
     private final PacienteRepository pacienteRepository;
     private final MedicoRepository medicoRepository;
     private final HorarioAtencionRepository horarioRepository;
+    private final NotificacionService notificacionService;
 
     public CitaService(CitaRepository citaRepository,
                        PacienteRepository pacienteRepository,
                        MedicoRepository medicoRepository,
                        HorarioAtencionRepository horarioRepository,
+                       NotificacionService notificacionService,
                        @Value("${app.citas.anticipacion-horas:4}") long anticipacionHoras) {
         this.anticipacionHoras = anticipacionHoras;
         this.citaRepository = citaRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
         this.horarioRepository = horarioRepository;
+        this.notificacionService = notificacionService;
     }
 
     /**
@@ -90,7 +93,9 @@ public class CitaService {
         cita.setPaciente(paciente);
         cita.setMotivo(datos.getMotivo());
         cita.setEstado(EstadoCita.RESERVADA);
-        return CitaResponse.de(citaRepository.save(cita));
+        cita = citaRepository.save(cita);
+        notificacionService.confirmacion(cita);   // CU-07
+        return CitaResponse.de(cita);
     }
 
     /**
@@ -158,7 +163,9 @@ public class CitaService {
         ocupada.ifPresent(citaRepository::delete);
         cita.setFechaHora(nuevaFechaHora);
         cita.setEstado(EstadoCita.RESERVADA);
-        return CitaResponse.de(citaRepository.save(cita));
+        cita = citaRepository.save(cita);
+        notificacionService.reprogramacion(cita);   // CU-07
+        return CitaResponse.de(cita);
     }
 
     /** Cancelacion desde recepcion: sin exigir anticipacion. */
@@ -179,7 +186,7 @@ public class CitaService {
             validarAnticipacion(cita, "cancelar");
         }
         cita.setEstado(EstadoCita.CANCELADA);
-        citaRepository.save(cita);
+        notificacionService.cancelacion(citaRepository.save(cita));   // CU-07
     }
 
     /**
