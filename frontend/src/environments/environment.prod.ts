@@ -1,9 +1,10 @@
 /**
- * Entorno de produccion (build de Vercel). La URL de la API se toma de la
- * variable NG_APP_API_URL si el build la define (ver scripts/configurar-entorno.js);
- * de lo contrario se usa el servicio publicado en Render.
+ * Entorno de produccion. La API se consume en el mismo origen (/api):
+ *  - en Docker Compose, nginx reenvia /api al contenedor de la API;
+ *  - en Vercel, vercel.json reenvia /api a la API publicada en Render.
+ * Asi el mismo build sirve en ambos despliegues y no hace falta CORS.
  */
 export const environment = {
   produccion: true,
-  apiUrl: 'https://citas-medicas-api.onrender.com/api'
+  apiUrl: '/api'
 };

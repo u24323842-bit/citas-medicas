@@ -22,6 +22,7 @@ Arquitectura cliente-servidor:
       frontend/   Aplicacion Angular
       docs/       Documentacion: procesos BPMN, modelo de base de datos, flujo CI
       .github/    Plantilla de incidentes y flujo de integracion continua
+      docker-compose.yml, .env.example   Sistema completo en contenedores
 
 ## Ejecutar en local
 
@@ -55,6 +56,23 @@ Pruebas automatizadas del backend (26 pruebas sobre H2):
 
     cd backend
     ./mvnw test
+
+### Ejecutar con Docker (sistema completo con PostgreSQL)
+
+Requisito: Docker con Compose. Levanta tres contenedores: `db` (PostgreSQL 16, datos en el
+volumen `datos_db`), `api` (Spring Boot) y `web` (Angular servido por nginx, que reenvia `/api`
+a la API para que todo viva en el mismo origen).
+
+    cp .env.example .env        # ajustar contrasenas si se desea
+    docker compose up -d --build
+
+Abrir http://localhost:8081 (portal) con las cuentas iniciales; la API queda ademas en
+http://localhost:8080. Para apagar: `docker compose down` (con `-v` borra tambien los datos).
+
+Las imagenes se construyen en dos etapas (`backend/Dockerfile`: Maven -> JRE 17 Alpine;
+`frontend/Dockerfile`: Node -> nginx). El flujo de CI las construye, levanta el Compose completo
+y ejecuta una prueba de humo sobre PostgreSQL; en cada push a `main` las publica en GitHub
+Container Registry (`ghcr.io/u24323842-bit/citas-medicas-api` y `...-web`).
 
 ### Conectar a PostgreSQL
 
@@ -180,8 +198,10 @@ Los errores se devuelven como JSON con el campo `mensaje`.
 ## Integracion continua
 
 El flujo `.github/workflows/ci.yml` se ejecuta en cada push o pull request a `main`
-y `develop`: compila el backend y corre sus pruebas, y compila el frontend en modo
-produccion.
+y `develop` con cuatro trabajos: compila el backend y corre sus pruebas; compila el frontend
+en modo produccion; construye las imagenes Docker, levanta PostgreSQL + API + portal con
+Docker Compose y ejecuta una prueba de humo; y, solo en `main`, publica las imagenes en
+GitHub Container Registry.
 
 ## Autor
 
