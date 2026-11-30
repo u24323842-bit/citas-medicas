@@ -2,8 +2,8 @@
   <h2>Notificaciones</h2>
   <p class="ayuda">
     Correos que el sistema emite al reservar, reprogramar y cancelar, y el recordatorio automático 24 horas antes de cada cita (se revisa cada 15 minutos).
-    <ng-container *ngIf="servidorDeCorreo === true">Servidor de correo configurado: los correos se envian.</ng-container>
-    <ng-container *ngIf="servidorDeCorreo === false">Sin servidor de correo configurado: los correos quedan registrados pero no se envian.</ng-container>
+    <ng-container *ngIf="servidorDeCorreo === true">Servidor de correo configurado: los correos se envían.</ng-container>
+    <ng-container *ngIf="servidorDeCorreo === false">Sin servidor de correo configurado: los correos quedan registrados pero no se envían.</ng-container>
   </p>
 
   <form class="fila" (ngSubmit)="cargar()">
@@ -15,7 +15,18 @@
       Hasta
       <input type="date" [(ngModel)]="hasta" name="hasta">
     </label>
-    <button type="submit">Filtrar</button>
+    <button type="submit">Consultar</button>
+    <label>
+      Tipo
+      <select [(ngModel)]="tipoFiltro" name="tipoFiltro" (ngModelChange)="pagina = 1">
+        <option value="">Todos</option>
+        <option *ngFor="let t of tipos" [value]="t.valor">{{ t.texto }}</option>
+      </select>
+    </label>
+    <label>
+      Buscar
+      <input type="search" [(ngModel)]="filtro" name="filtro" (ngModelChange)="pagina = 1" placeholder="Paciente, correo, asunto o cita">
+    </label>
     <button type="button" class="primario" (click)="ejecutarRecordatorios()">Emitir recordatorios ahora</button>
   </form>
 
@@ -26,12 +37,15 @@
     <h3>{{ n.asunto }}</h3>
     <p class="ayuda">Para: {{ n.destinatario }} · {{ fecha(n.creadaEn) }} · Cita <a [routerLink]="['/citas', n.citaId]">{{ n.citaId }}</a></p>
     <pre class="correo">{{ n.cuerpo }}</pre>
-    <p class="error" *ngIf="n.error">Error de envio: {{ n.error }}</p>
+    <p class="error" *ngIf="n.error">Error de envío: {{ n.error }}</p>
     <button type="button" (click)="abierta = null">Cerrar</button>
   </div>
 
-  <div class="tabla-scroll" *ngIf="lista.length > 0">
-    <table>
+  <p class="aviso" *ngIf="lista.length === 0 && !error">No hay notificaciones registradas.</p>
+  <p class="aviso" *ngIf="lista.length > 0 && filtradas.length === 0">Ninguna notificación coincide con el filtro.</p>
+
+  <div class="tabla-scroll" *ngIf="filtradas.length > 0">
+    <table class="tabla-compacta">
       <thead>
         <tr>
           <th>Fecha</th>
@@ -44,7 +58,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let n of lista">
+        <tr *ngFor="let n of visibles">
           <td>{{ fecha(n.creadaEn) }}</td>
           <td>{{ nombreTipo(n.tipo) }}</td>
           <td>{{ n.pacienteNombre }}</td>
@@ -56,6 +70,5 @@
       </tbody>
     </table>
   </div>
-
-  <p class="aviso" *ngIf="lista.length === 0 && !error">No hay notificaciones registradas.</p>
+  <app-paginador [total]="filtradas.length" [(pagina)]="pagina" [(porPagina)]="porPagina"></app-paginador>
 </section>

@@ -47,6 +47,10 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   de atención de cada médico y contador; reserva del paciente en cuatro pasos con turnos separados en mañana
   y tarde, aviso local cuando el médico no atiende ese día y confirmación de la cita antes de registrarla.
   Tildes en toda la interfaz, en los mensajes de la API y en los datos de ejemplo.
+- **Tablas reutilizables:** paginador compartido (rango visible, tamaño de página, navegación) y buscador sin
+  distinguir tildes en Cuentas (pestañas Personal / Médicos / Pacientes con contador, filtro por estado y
+  cambio de contraseña en línea por fila), Agenda del día (búsqueda por paciente, DNI, médico o motivo),
+  Notificaciones (filtro por tipo y búsqueda) y Mis citas (Próximas / Historial).
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por

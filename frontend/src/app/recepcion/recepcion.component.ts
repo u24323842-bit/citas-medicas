@@ -11,10 +11,11 @@ import { AdminService } from '../services/admin.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 import { ReprogramarComponent } from '../compartido/reprogramar.component';
+import { PaginadorComponent, coincide, paginar } from '../compartido/paginador.component';
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-/** Citas de un mismo dia, para la vista semanal. */
+/** Citas de un mismo día, para la vista semanal. */
 interface GrupoDia {
   fecha: string;
   titulo: string;
@@ -22,15 +23,15 @@ interface GrupoDia {
 }
 
 /**
- * Agenda (CU-05). Recepcion y administracion ven toda la clinica, filtran
- * por medico y estado, confirman la llegada, marcan la atencion, reprograman
- * y cancelan sin restriccion de anticipacion. El medico ve solo su propia
- * agenda, del dia o de la semana, y marca sus citas como atendidas.
+ * Agenda (CU-05). Recepción y administración ven toda la clínica, filtran
+ * por médico, estado y texto, confirman la llegada, marcan la atención,
+ * reprograman y cancelan sin restricción de anticipación. El médico ve solo
+ * su propia agenda, del día o de la semana, y marca sus citas como atendidas.
  */
 @Component({
   selector: 'app-recepcion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent, PaginadorComponent],
   templateUrl: './recepcion.component.html'
 })
 export class RecepcionComponent implements OnInit {
@@ -40,8 +41,12 @@ export class RecepcionComponent implements OnInit {
   vista: 'dia' | 'semana' = 'dia';
   medicoId = 0;
   estado: EstadoCita | '' = '';
+  filtro = '';
+  pagina = 1;
+  porPagina = 20;
   medicos: Medico[] = [];
   citas: Cita[] = [];
+  filtradas: Cita[] = [];
   grupos: GrupoDia[] = [];
   mensaje = '';
   error = '';
@@ -89,7 +94,8 @@ export class RecepcionComponent implements OnInit {
     this.citaService.agenda(desde, hasta, this.medicoId || undefined, this.estado || undefined).subscribe({
       next: (citas) => {
         this.citas = citas;
-        this.agrupar();
+        this.pagina = 1;
+        this.recalcular();
       },
       error: (e) => this.error = mensajeDeError(e)
     });
@@ -107,13 +113,33 @@ export class RecepcionComponent implements OnInit {
     this.cargar();
   }
 
-  private agrupar(): void {
+  /** Aplica el buscador y la paginación y agrupa por día; se llama solo cuando cambian datos o filtros,
+   *  para que Angular no vuelva a dibujar las filas en cada ciclo (los botones perderían el clic). */
+  recalcular(): void {
+    this.filtradas = this.citas.filter((c) =>
+      coincide(this.filtro, c.pacienteNombre, c.pacienteDni, c.medicoNombre, c.motivo, c.id));
     const porDia = new Map<string, Cita[]>();
-    for (const c of this.citas) {
+    for (const c of paginar(this.filtradas, this.pagina, this.porPagina)) {
       const dia = c.fechaHora.substring(0, 10);
       porDia.set(dia, [...(porDia.get(dia) ?? []), c]);
     }
     this.grupos = [...porDia.entries()].map(([fecha, citas]) => ({ fecha, titulo: this.tituloDia(fecha), citas }));
+  }
+
+  cambiarFiltro(): void {
+    this.pagina = 1;
+    this.recalcular();
+  }
+
+  cambiarPagina(pagina: number): void {
+    this.pagina = pagina;
+    this.recalcular();
+  }
+
+  cambiarPorPagina(porPagina: number): void {
+    this.porPagina = porPagina;
+    this.pagina = 1;
+    this.recalcular();
   }
 
   tituloDia(iso: string): string {
@@ -141,7 +167,7 @@ export class RecepcionComponent implements OnInit {
     this.error = '';
     this.citaService.cancelar(cita.id).subscribe({
       next: () => {
-        this.mensaje = `Cita ${cita.id} cancelada; el turno quedo libre.`;
+        this.mensaje = `Cita ${cita.id} cancelada; el turno quedó libre.`;
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)

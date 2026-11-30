@@ -5,11 +5,11 @@
   <form class="fila" (ngSubmit)="$event.preventDefault()" *ngIf="!mostrarForm">
     <label>
       Buscar
-      <input type="search" [(ngModel)]="filtro" name="filtro" placeholder="Nombre, apellido, DNI o colegiatura">
+      <input type="search" [(ngModel)]="filtro" name="filtro" (ngModelChange)="recalcular()" placeholder="Nombre, apellido, DNI o colegiatura">
     </label>
     <label>
       Especialidad
-      <select [(ngModel)]="especialidadFiltro" name="especialidadFiltro">
+      <select [(ngModel)]="especialidadFiltro" name="especialidadFiltro" (ngModelChange)="recalcular()">
         <option [ngValue]="0">Todas</option>
         <option *ngFor="let e of especialidades" [ngValue]="e.id">{{ e.nombre }}</option>
       </select>
