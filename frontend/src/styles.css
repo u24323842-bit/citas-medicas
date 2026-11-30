@@ -303,3 +303,49 @@ th {
 .enlace-boton:hover {
   text-decoration: underline;
 }
+
+/* Administracion */
+button.peligro {
+  color: #a32d2d;
+  border-color: #d9a3a3;
+}
+
+button.peligro:hover {
+  background: #fbeaea;
+}
+
+input.compacto {
+  width: 150px;
+  padding: 6px 8px;
+}
+
+.horario-semana td {
+  vertical-align: middle;
+}
+
+.bloque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 8px 2px 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e6f1f5;
+  color: var(--color-primario-oscuro);
+  font-weight: 600;
+}
+
+.bloque .quitar {
+  padding: 0 6px;
+  line-height: 1.2;
+  border: none;
+  background: transparent;
+  color: #a32d2d;
+  font-size: 1rem;
+}
+
+label small.ayuda {
+  display: block;
+  margin-top: 4px;
+  font-weight: normal;
+}

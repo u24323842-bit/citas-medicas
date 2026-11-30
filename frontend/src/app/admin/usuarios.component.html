@@ -1,0 +1,66 @@
+<section class="tarjeta">
+  <h2>Cuentas de acceso</h2>
+  <p class="ayuda">Los pacientes se registran solos y los medicos reciben su cuenta al registrarlos. Aqui se crean las cuentas de recepcion y administracion, y se activa, desactiva o restablece la contrasena de cualquiera.</p>
+
+  <div class="acciones" *ngIf="!mostrarForm">
+    <button type="button" class="primario" (click)="mostrarForm = true">Agregar cuenta del personal</button>
+  </div>
+
+  <form (ngSubmit)="crear()" class="formulario" *ngIf="mostrarForm">
+    <h3>Nueva cuenta</h3>
+    <label>
+      Usuario
+      <input type="text" [(ngModel)]="form.usuario" name="usuario" maxlength="60" placeholder="minusculas, sin espacios" required>
+    </label>
+    <label>
+      Nombre
+      <input type="text" [(ngModel)]="form.nombre" name="nombre" maxlength="160" required>
+    </label>
+    <label>
+      Rol
+      <select [(ngModel)]="form.rol" name="rol">
+        <option value="RECEPCIONISTA">Recepcion</option>
+        <option value="ADMIN">Administrador</option>
+      </select>
+    </label>
+    <label>
+      Contrasena inicial
+      <input type="password" [(ngModel)]="form.clave" name="clave" maxlength="60" autocomplete="new-password" required>
+    </label>
+    <div class="acciones">
+      <button type="submit" class="primario" [disabled]="cargando">Crear cuenta</button>
+      <button type="button" (click)="mostrarForm = false">Cancelar</button>
+    </div>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table *ngIf="usuarios.length > 0">
+    <thead>
+      <tr>
+        <th>Usuario</th>
+        <th>Nombre</th>
+        <th>Rol</th>
+        <th>Estado</th>
+        <th>Nueva contrasena</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let u of usuarios">
+        <td>{{ u.usuario }}</td>
+        <td>{{ u.nombre }}</td>
+        <td>{{ nombreRol(u.rol) }}</td>
+        <td><span class="estado" [attr.data-estado]="u.activo ? 'CONFIRMADA' : 'CANCELADA'">{{ u.activo ? 'ACTIVA' : 'INACTIVA' }}</span></td>
+        <td>
+          <input type="password" [(ngModel)]="claveNueva[u.id]" [name]="'clave' + u.id" maxlength="60" class="compacto" autocomplete="new-password">
+        </td>
+        <td class="acciones-fila">
+          <button type="button" (click)="restablecerClave(u)">Restablecer</button>
+          <button type="button" *ngIf="!esYo(u)" (click)="cambiarEstado(u)">{{ u.activo ? 'Desactivar' : 'Activar' }}</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

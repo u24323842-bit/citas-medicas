@@ -11,12 +11,17 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   Spring Security protege toda la API: el catálogo es público, lo demás exige token, y un paciente solo
   accede a sus propias citas y datos. En Angular: pantallas de login y registro, interceptor que envía
   el token, guardas de ruta por rol y menú según el rol. Cuentas iniciales creadas al arrancar.
+- **Administración (CU-08):** mantenimiento de especialidades y médicos (alta, edición y baja; cada médico
+  recibe su cuenta de acceso con el DNI), horarios de atención por médico (bloques por día de la semana,
+  tabla `horario_atencion`) y cuentas del personal (crear recepción/administración, activar, desactivar y
+  restablecer contraseñas). La disponibilidad del portal ahora respeta los bloques de atención de cada
+  médico en lugar del rango fijo 08:00-20:00, y la reserva muestra los días en que atiende el médico elegido.
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 15 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login y control de acceso por rol).
+- **Pruebas:** 19 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol y administración).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.
@@ -33,6 +38,8 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - El selector de médicos quedaba vacío y el paciente estaba fijo en el id 1.
 - Faltaba el polyfill de Zone.js en `angular.json`: la aplicación no arrancaba en el navegador.
 - Un turno cancelado quedaba bloqueado para siempre por la restricción única; ahora se reutiliza.
+- Faltaba `<base href="/">` en `index.html`: al abrir directamente una ruta anidada (por ejemplo
+  `/admin/medicos/9/horarios`) el navegador buscaba los scripts en la carpeta equivocada y la página quedaba en blanco.
 
 ### Eliminado (Removed)
 - Configuración de correo sin implementación y el mensaje de "correo de confirmación" que no se enviaba.

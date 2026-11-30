@@ -6,6 +6,10 @@ import { RegistroComponent } from './registro/registro.component';
 import { ReservaComponent } from './reserva/reserva.component';
 import { MisCitasComponent } from './mis-citas/mis-citas.component';
 import { RecepcionComponent } from './recepcion/recepcion.component';
+import { EspecialidadesComponent } from './admin/especialidades.component';
+import { MedicosComponent } from './admin/medicos.component';
+import { HorariosComponent } from './admin/horarios.component';
+import { UsuariosComponent } from './admin/usuarios.component';
 import { conRol } from './services/guardas';
 
 export const routes: Routes = [
@@ -15,5 +19,9 @@ export const routes: Routes = [
   { path: 'reserva', component: ReservaComponent, canActivate: [conRol('PACIENTE')] },
   { path: 'mis-citas', component: MisCitasComponent, canActivate: [conRol('PACIENTE')] },
   { path: 'recepcion', component: RecepcionComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
+  { path: 'admin/especialidades', component: EspecialidadesComponent, canActivate: [conRol('ADMIN')] },
+  { path: 'admin/medicos', component: MedicosComponent, canActivate: [conRol('ADMIN')] },
+  { path: 'admin/medicos/:id/horarios', component: HorariosComponent, canActivate: [conRol('ADMIN')] },
+  { path: 'admin/usuarios', component: UsuariosComponent, canActivate: [conRol('ADMIN')] },
   { path: '**', redirectTo: '' }
 ];
