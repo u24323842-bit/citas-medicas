@@ -7,9 +7,20 @@
 
   <form class="fila" (ngSubmit)="cargar()">
     <label>
-      Fecha
+      Vista
+      <span class="segmento">
+        <button type="button" [class.activo]="vista === 'dia'" (click)="cambiarVista('dia')">Dia</button>
+        <button type="button" [class.activo]="vista === 'semana'" (click)="cambiarVista('semana')">Semana</button>
+      </span>
+    </label>
+    <label>
+      {{ vista === 'semana' ? 'Semana del' : 'Fecha' }}
       <input type="date" [(ngModel)]="fecha" name="fecha" (change)="cargar()">
     </label>
+    <ng-container *ngIf="vista === 'semana'">
+      <button type="button" (click)="moverSemana(-1)" title="Semana anterior">&lsaquo;</button>
+      <button type="button" (click)="moverSemana(1)" title="Semana siguiente">&rsaquo;</button>
+    </ng-container>
     <label *ngIf="!esMedico">
       Medico
       <select [(ngModel)]="medicoId" name="medicoId" (ngModelChange)="cargar()">
@@ -29,46 +40,52 @@
     </label>
     <button type="submit">Actualizar</button>
   </form>
+  <p class="ayuda" *ngIf="vista === 'semana'">Semana del {{ tituloDia(inicioSemana) }} al {{ tituloDia(finSemana) }}.</p>
 
   <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <app-reprogramar *ngIf="!esMedico" [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
 
-  <table *ngIf="citas.length > 0">
-    <thead>
-      <tr>
-        <th>Hora</th>
-        <th>Paciente</th>
-        <th>DNI</th>
-        <th *ngIf="!esMedico">Especialidad</th>
-        <th *ngIf="!esMedico">Medico</th>
-        <th>Motivo</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let c of citas">
-        <td>{{ hora(c.fechaHora) }}</td>
-        <td>{{ c.pacienteNombre }}</td>
-        <td>{{ c.pacienteDni }}</td>
-        <td *ngIf="!esMedico">{{ c.especialidad }}</td>
-        <td *ngIf="!esMedico">{{ c.medicoNombre }}</td>
-        <td>{{ c.motivo || '-' }}</td>
-        <td><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></td>
-        <td class="acciones-fila">
-          <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')">Confirmar</button>
-          <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')">Atendida</button>
-          <ng-container *ngIf="!esMedico">
-            <button type="button" *ngIf="activa(c)" (click)="iniciarReprogramacion(c)">Reprogramar</button>
-            <button type="button" *ngIf="activa(c)" class="peligro" (click)="cancelar(c)">Cancelar</button>
-            <a class="enlace-boton" [routerLink]="['/citas', c.id]">Comprobante</a>
-          </ng-container>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <ng-container *ngFor="let g of grupos">
+    <h3 class="dia-agenda" *ngIf="vista === 'semana'">{{ g.titulo }} <small class="ayuda">{{ g.citas.length }} cita(s)</small></h3>
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Paciente</th>
+            <th>DNI</th>
+            <th *ngIf="!esMedico">Especialidad</th>
+            <th *ngIf="!esMedico">Medico</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of g.citas">
+            <td>{{ hora(c.fechaHora) }}</td>
+            <td>{{ c.pacienteNombre }}</td>
+            <td>{{ c.pacienteDni }}</td>
+            <td *ngIf="!esMedico">{{ c.especialidad }}</td>
+            <td *ngIf="!esMedico">{{ c.medicoNombre }}</td>
+            <td>{{ c.motivo || '-' }}</td>
+            <td><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></td>
+            <td class="acciones-fila">
+              <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')">Confirmar</button>
+              <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')">Atendida</button>
+              <ng-container *ngIf="!esMedico">
+                <button type="button" *ngIf="activa(c)" (click)="iniciarReprogramacion(c)">Reprogramar</button>
+                <button type="button" *ngIf="activa(c)" class="peligro" (click)="cancelar(c)">Cancelar</button>
+                <a class="enlace-boton" [routerLink]="['/citas', c.id]">Comprobante</a>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
 
-  <p class="aviso" *ngIf="citas.length === 0 && !error">No hay citas registradas para esa fecha.</p>
+  <p class="aviso" *ngIf="citas.length === 0 && !error">{{ vista === 'semana' ? 'No hay citas registradas en esa semana.' : 'No hay citas registradas para esa fecha.' }}</p>
 </section>
