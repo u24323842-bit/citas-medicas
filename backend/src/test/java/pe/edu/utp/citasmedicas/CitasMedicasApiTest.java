@@ -34,15 +34,20 @@ class CitasMedicasApiTest {
     }
 
     @Test
-    void elCatalogoEsPublicoYTraeLasCuatroEspecialidadesConSusMedicos() throws Exception {
+    void elCatalogoEsPublicoYTraeLasEspecialidadesConSusMedicos() throws Exception {
         mvc.perform(get("/api/especialidades"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(4)))
-                .andExpect(jsonPath("$[*].nombre", hasItems("Medicina general", "Pediatria", "Ginecologia", "Odontologia")));
+                .andExpect(jsonPath("$", hasSize(12)))
+                .andExpect(jsonPath("$[*].nombre", hasItems("Medicina general", "Pediatria", "Ginecologia", "Odontologia",
+                        "Cardiologia", "Dermatologia", "Traumatologia", "Psicologia")));
 
         mvc.perform(get("/api/medicos").param("especialidadId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[*].especialidad.nombre", everyItem(is("Medicina general"))));
+
+        mvc.perform(get("/api/medicos"))
+                .andExpect(jsonPath("$", hasSize(26)));
     }
 
     @Test
