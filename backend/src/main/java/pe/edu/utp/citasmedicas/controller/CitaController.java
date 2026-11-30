@@ -65,12 +65,20 @@ public class CitaController {
         return new ResponseEntity<>(citaService.reservar(datos), HttpStatus.CREATED);
     }
 
+    /** Comprobante de la cita: el paciente ve solo las suyas; el personal, cualquiera. */
+    @GetMapping("/{id}")
+    public CitaResponse obtener(@PathVariable Long id) {
+        CitaResponse cita = citaService.obtener(id);
+        sesionActual.exigirPaciente(cita.getPacienteId());
+        return cita;
+    }
+
     @PutMapping("/{id}")
     public CitaResponse reprogramar(
             @PathVariable Long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHora) {
         sesionActual.exigirPaciente(citaService.obtener(id).getPacienteId());
-        return citaService.reprogramar(id, fechaHora);
+        return citaService.reprogramar(id, fechaHora, sesionActual.esPaciente());
     }
 
     @PutMapping("/{id}/estado")
@@ -82,7 +90,7 @@ public class CitaController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelar(@PathVariable Long id) {
         sesionActual.exigirPaciente(citaService.obtener(id).getPacienteId());
-        citaService.cancelar(id);
+        citaService.cancelar(id, sesionActual.esPaciente());
         return ResponseEntity.noContent().build();
     }
 }

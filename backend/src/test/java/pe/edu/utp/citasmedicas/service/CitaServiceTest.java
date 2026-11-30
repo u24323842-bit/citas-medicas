@@ -7,6 +7,8 @@ import org.springframework.test.context.ActiveProfiles;
 import pe.edu.utp.citasmedicas.dto.CitaRequest;
 import pe.edu.utp.citasmedicas.dto.CitaResponse;
 import pe.edu.utp.citasmedicas.model.EstadoCita;
+import pe.edu.utp.citasmedicas.repository.CitaRepository;
+import pe.edu.utp.citasmedicas.repository.HorarioAtencionRepository;
 import pe.edu.utp.citasmedicas.repository.MedicoRepository;
 import pe.edu.utp.citasmedicas.repository.PacienteRepository;
 
@@ -33,6 +35,10 @@ class CitaServiceTest {
     private PacienteRepository pacienteRepository;
     @Autowired
     private MedicoRepository medicoRepository;
+    @Autowired
+    private CitaRepository citaRepository;
+    @Autowired
+    private HorarioAtencionRepository horarioRepository;
 
     private CitaRequest peticion(LocalDateTime fechaHora) {
         CitaRequest r = new CitaRequest();
@@ -117,6 +123,29 @@ class CitaServiceTest {
         LocalDate domingo = habil.with(java.time.temporal.TemporalAdjusters.next(DayOfWeek.SUNDAY));
         assertTrue(citaService.disponibilidad(peticion(habil.atTime(9, 0)).getMedicoId(), domingo).isEmpty());
         assertThrows(IllegalArgumentException.class, () -> citaService.reservar(peticion(domingo.atTime(9, 0))));
+    }
+
+    @Test
+    void elPacienteSoloCancelaOReprogramaConLaAnticipacionMinima() {
+        // servicio con una anticipacion imposible de cumplir (un anio) para probar la regla sin depender de la hora actual
+        CitaService estricto = new CitaService(citaRepository, pacienteRepository, medicoRepository,
+                horarioRepository, 24L * 365);
+        CitaResponse cita = estricto.reservar(peticion(proximoTurno(8)));
+        LocalDateTime otroTurno = proximoDiaHabil().plusWeeks(1).atTime(8, 30);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> estricto.cancelar(cita.getId(), true));
+        assertTrue(e.getMessage().contains("anticipacion"));
+        assertThrows(IllegalStateException.class, () -> estricto.reprogramar(cita.getId(), otroTurno, true));
+
+        // recepcion (sin exigir anticipacion) si puede
+        assertEquals(otroTurno, estricto.reprogramar(cita.getId(), otroTurno, false).getFechaHora());
+        estricto.cancelar(cita.getId(), false);
+        assertEquals(EstadoCita.CANCELADA, citaRepository.findById(cita.getId()).orElseThrow().getEstado());
+
+        // con 4 horas de anticipacion (configuracion normal) el paciente puede, porque la cita es dentro de una semana
+        CitaResponse otra = citaService.reservar(peticion(proximoTurno(9).plusMinutes(30)));
+        citaService.cancelar(otra.getId(), true);
+        assertEquals(4, citaService.getAnticipacionHoras());
     }
 
     @Test

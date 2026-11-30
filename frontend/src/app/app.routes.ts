@@ -6,11 +6,12 @@ import { RegistroComponent } from './registro/registro.component';
 import { ReservaComponent } from './reserva/reserva.component';
 import { MisCitasComponent } from './mis-citas/mis-citas.component';
 import { RecepcionComponent } from './recepcion/recepcion.component';
+import { ComprobanteComponent } from './comprobante/comprobante.component';
 import { EspecialidadesComponent } from './admin/especialidades.component';
 import { MedicosComponent } from './admin/medicos.component';
 import { HorariosComponent } from './admin/horarios.component';
 import { UsuariosComponent } from './admin/usuarios.component';
-import { conRol } from './services/guardas';
+import { autenticado, conRol } from './services/guardas';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: InicioComponent },
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'registro', component: RegistroComponent },
   { path: 'reserva', component: ReservaComponent, canActivate: [conRol('PACIENTE')] },
   { path: 'mis-citas', component: MisCitasComponent, canActivate: [conRol('PACIENTE')] },
+  { path: 'citas/:id', component: ComprobanteComponent, canActivate: [autenticado] },
   { path: 'recepcion', component: RecepcionComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
   { path: 'admin/especialidades', component: EspecialidadesComponent, canActivate: [conRol('ADMIN')] },
   { path: 'admin/medicos', component: MedicosComponent, canActivate: [conRol('ADMIN')] },
