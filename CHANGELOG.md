@@ -35,12 +35,16 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   con `SPRING_MAIL_HOST` configurado se envía por SMTP y sin él queda REGISTRADA. Pantalla de
   Notificaciones para recepción y administración (registro, detalle del correo, emitir recordatorios a
   mano) y correos de la cita en el comprobante.
+- **Reportes:** citas del periodo por estado, por especialidad, por médico y por día, tasa de cancelación,
+  tasa de atención y pacientes nuevos (`GET /api/reportes?desde=&hasta=`), con exportación del detalle a
+  CSV (`/api/reportes/citas.csv`). Pantalla de Reportes para recepción y administración. La ficha del
+  paciente guarda su fecha de registro (`registrado_en`).
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 25 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación, recepción, agenda del médico y notificaciones).
+- **Pruebas:** 26 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación, recepción, agenda del médico, notificaciones y reportes).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.

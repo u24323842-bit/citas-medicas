@@ -1,0 +1,93 @@
+<section class="tarjeta">
+  <h2>Reportes</h2>
+  <p class="ayuda">Citas del periodo por estado, especialidad, medico y dia; tasa de cancelacion y pacientes nuevos. El detalle se exporta a CSV (se abre en Excel).</p>
+
+  <form class="fila" (ngSubmit)="generar()">
+    <label>
+      Desde
+      <input type="date" [(ngModel)]="desde" name="desde" required>
+    </label>
+    <label>
+      Hasta
+      <input type="date" [(ngModel)]="hasta" name="hasta" required>
+    </label>
+    <button type="submit" class="primario" [disabled]="cargando">Generar</button>
+    <button type="button" (click)="descargarCsv()" [disabled]="!reporte">Descargar CSV</button>
+  </form>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <ng-container *ngIf="reporte as r">
+    <p class="ayuda">Periodo del {{ fecha(r.desde) }} al {{ fecha(r.hasta) }}.</p>
+
+    <div class="indicadores">
+      <div class="indicador"><span>Citas</span><strong>{{ r.totalCitas }}</strong></div>
+      <div class="indicador"><span>Reservadas</span><strong>{{ r.reservadas }}</strong></div>
+      <div class="indicador"><span>Confirmadas</span><strong>{{ r.confirmadas }}</strong></div>
+      <div class="indicador"><span>Atendidas</span><strong>{{ r.atendidas }}</strong></div>
+      <div class="indicador"><span>Canceladas</span><strong>{{ r.canceladas }}</strong></div>
+      <div class="indicador"><span>Tasa de cancelacion</span><strong>{{ r.tasaCancelacion }} %</strong></div>
+      <div class="indicador"><span>Tasa de atencion</span><strong>{{ r.tasaAtencion }} %</strong></div>
+      <div class="indicador"><span>Pacientes nuevos</span><strong>{{ r.pacientesNuevos }}</strong></div>
+    </div>
+
+    <p class="aviso" *ngIf="r.totalCitas === 0">No hay citas en el periodo.</p>
+
+    <div class="dos-columnas" *ngIf="r.totalCitas > 0">
+      <div>
+        <h3>Por especialidad</h3>
+        <table>
+          <thead>
+            <tr><th>Especialidad</th><th>Citas</th><th>Atendidas</th><th>Canceladas</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of r.porEspecialidad">
+              <td>
+                {{ f.nombre }}
+                <div class="barra"><div class="barra-valor" [style.width.%]="ancho(f, r.porEspecialidad)"></div></div>
+              </td>
+              <td>{{ f.total }}</td>
+              <td>{{ f.atendidas }}</td>
+              <td>{{ f.canceladas }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Por medico</h3>
+        <table>
+          <thead>
+            <tr><th>Medico</th><th>Citas</th><th>Atendidas</th><th>Canceladas</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of r.porMedico">
+              <td>{{ f.nombre }} <small class="ayuda">{{ f.detalle }}</small></td>
+              <td>{{ f.total }}</td>
+              <td>{{ f.atendidas }}</td>
+              <td>{{ f.canceladas }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <ng-container *ngIf="r.totalCitas > 0">
+      <h3>Por dia</h3>
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Citas</th><th>Canceladas</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of r.porDia">
+            <td>
+              {{ fecha(d.fecha) }}
+              <div class="barra"><div class="barra-valor" [style.width.%]="anchoDia(d.total)"></div></div>
+            </td>
+            <td>{{ d.total }}</td>
+            <td>{{ d.canceladas }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </ng-container>
+  </ng-container>
+</section>

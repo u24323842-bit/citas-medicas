@@ -16,7 +16,8 @@ CREATE TABLE paciente (
     nombres   VARCHAR(80)  NOT NULL,
     apellidos VARCHAR(80)  NOT NULL,
     telefono  VARCHAR(9),
-    correo    VARCHAR(120) NOT NULL,
+    correo        VARCHAR(120) NOT NULL,
+    registrado_en TIMESTAMP(6),            -- fecha de registro (reporte de pacientes nuevos)
     CONSTRAINT uk_paciente_dni UNIQUE (dni)
 );
 

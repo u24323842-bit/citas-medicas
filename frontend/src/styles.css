@@ -469,3 +469,53 @@ pre.correo {
   color: #5b6b73;
   font-size: 0.9rem;
 }
+
+/* Reportes */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+
+.indicador {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eef4f7;
+}
+
+.indicador span {
+  display: block;
+  font-size: 0.8rem;
+  color: #5b6b73;
+}
+
+.indicador strong {
+  font-size: 1.4rem;
+  color: var(--color-primario-oscuro);
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 800px) {
+  .dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.barra {
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: #dde7ec;
+}
+
+.barra-valor {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-primario);
+}
