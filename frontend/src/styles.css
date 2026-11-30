@@ -507,14 +507,14 @@ pre.correo {
   }
 }
 
-.barra {
+.grafico-barra {
   height: 6px;
   margin-top: 4px;
   border-radius: 3px;
   background: #dde7ec;
 }
 
-.barra-valor {
+.grafico-barra-valor {
   height: 6px;
   border-radius: 3px;
   background: var(--color-primario);
