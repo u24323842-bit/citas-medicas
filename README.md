@@ -46,12 +46,12 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 |---|---|---|---|
 | `12345678` | `paciente123` | Paciente de prueba (Juan Perez Gomez) | Reservar cita, Mis citas |
 | `recepcion` | `recepcion123` | Recepcionista | Agenda del dia |
-| `admin` | `admin123` (variable `ADMIN_PASSWORD`) | Administrador TI | Agenda del dia |
+| `admin` | `admin123` (variable `ADMIN_PASSWORD`) | Administrador TI | Agenda del dia, Especialidades, Medicos, Cuentas |
 | DNI del medico, p. ej. `40123456` | `medico123` | Medico | Agenda del dia |
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (15 pruebas sobre H2):
+Pruebas automatizadas del backend (19 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -86,14 +86,24 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 
 ### Portal del paciente
 
-- **Reservar cita** (`/reserva`): elige especialidad, medico y fecha; el sistema muestra
-  los turnos libres de 30 minutos entre 08:00 y 20:00 y reserva el elegido.
+- **Reservar cita** (`/reserva`): elige especialidad, medico y fecha; el sistema muestra los dias
+  en que atiende el medico y los turnos libres de 30 minutos dentro de su horario, y reserva el elegido.
 - **Mis citas** (`/mis-citas`): lista las citas del paciente y permite cancelarlas.
 
 ### Panel de recepcion
 
 - **Agenda del dia** (`/recepcion`): citas de toda la clinica por fecha; recepcion confirma
   la llegada del paciente y marca la cita como atendida.
+
+### Administracion (rol ADMIN)
+
+- **Especialidades** (`/admin/especialidades`): alta, edicion y baja (no se elimina si tiene medicos).
+- **Medicos** (`/admin/medicos`): alta, edicion y baja; al crearlo se genera su cuenta con el DNI como
+  usuario y contrasena inicial `medico123` (o la que indique el administrador).
+- **Horario de atencion** (`/admin/medicos/{id}/horarios`): bloques por dia de la semana y rango de
+  horas; la disponibilidad solo ofrece turnos dentro de ellos.
+- **Cuentas** (`/admin/usuarios`): crea cuentas de recepcion y administracion, activa o desactiva
+  cualquier cuenta y restablece contrasenas.
 
 ### Regla de negocio central
 
@@ -109,7 +119,14 @@ Cuando una cita se cancela, el turno vuelve a quedar disponible.
 | POST | /api/auth/registro | Crea la cuenta de un paciente y la inicia (409 si el DNI ya existe) |
 | GET | /api/auth/yo | Sesion vigente |
 | GET | /api/especialidades | Catalogo de especialidades (publico) |
+| POST, PUT, DELETE | /api/especialidades[/{id}] | Mantenimiento de especialidades (ADMIN) |
 | GET | /api/medicos?especialidadId= | Medicos de una especialidad (publico) |
+| GET | /api/medicos/{id} | Datos de un medico |
+| POST, PUT, DELETE | /api/medicos[/{id}] | Mantenimiento de medicos y su cuenta (ADMIN) |
+| GET | /api/medicos/{id}/horarios | Bloques de atencion del medico |
+| PUT | /api/medicos/{id}/horarios | Reemplaza los bloques de atencion (ADMIN) |
+| GET, POST | /api/usuarios | Cuentas de acceso: listar y crear personal (ADMIN) |
+| PUT | /api/usuarios/{id} | Nombre, estado activo y contrasena de una cuenta (ADMIN) |
 | GET | /api/pacientes/{dni} | Busca un paciente por DNI (404 si no existe) |
 | POST | /api/pacientes | Recepcion registra un paciente en ventanilla (409 si el DNI ya existe) |
 | GET | /api/citas?dni= | Citas de un paciente |

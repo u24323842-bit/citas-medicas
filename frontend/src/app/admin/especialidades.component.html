@@ -1,0 +1,42 @@
+<section class="tarjeta">
+  <h2>Especialidades</h2>
+  <p class="ayuda">Catalogo de especialidades que atiende la clinica. Una especialidad con medicos asignados no se puede eliminar.</p>
+
+  <form (ngSubmit)="guardar()" class="formulario">
+    <label>
+      Nombre
+      <input type="text" [(ngModel)]="form.nombre" name="nombre" maxlength="60" required>
+    </label>
+    <label>
+      Descripcion
+      <input type="text" [(ngModel)]="form.descripcion" name="descripcion" maxlength="200">
+    </label>
+    <div class="acciones">
+      <button type="submit" class="primario" [disabled]="cargando">{{ editandoId ? 'Guardar cambios' : 'Agregar especialidad' }}</button>
+      <button type="button" *ngIf="editandoId" (click)="nuevo()">Cancelar</button>
+    </div>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table *ngIf="lista.length > 0">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Descripcion</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let e of lista">
+        <td>{{ e.nombre }}</td>
+        <td>{{ e.descripcion || '-' }}</td>
+        <td class="acciones-fila">
+          <button type="button" (click)="editar(e)">Editar</button>
+          <button type="button" class="peligro" (click)="eliminar(e)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

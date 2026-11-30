@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { Especialidad, Medico } from '../models/catalogo';
 import { Sesion } from '../models/sesion';
+import { resumenHorario } from '../models/admin';
 import { CatalogoService } from '../services/catalogo.service';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
@@ -28,6 +29,7 @@ export class ReservaComponent implements OnInit {
   medicoId = 0;
   fecha = '';
   motivo = '';
+  horarioMedico = '';
   fechaMinima = new Date().toISOString().substring(0, 10);
   horariosLibres: string[] = [];
   buscado = false;
@@ -50,12 +52,26 @@ export class ReservaComponent implements OnInit {
   cambiarEspecialidad(): void {
     this.medicos = [];
     this.medicoId = 0;
+    this.horarioMedico = '';
     this.horariosLibres = [];
     this.buscado = false;
     if (this.especialidadId) {
       this.catalogo.medicos(this.especialidadId).subscribe({
         next: (lista) => this.medicos = lista,
         error: (e) => this.error = mensajeDeError(e)
+      });
+    }
+  }
+
+  /** Muestra los dias y horas en que atiende el medico elegido. */
+  cambiarMedico(): void {
+    this.horarioMedico = '';
+    this.horariosLibres = [];
+    this.buscado = false;
+    if (this.medicoId) {
+      this.catalogo.horarios(this.medicoId).subscribe({
+        next: (bloques) => this.horarioMedico = resumenHorario(bloques),
+        error: () => this.horarioMedico = ''
       });
     }
   }

@@ -1,0 +1,71 @@
+<section class="tarjeta">
+  <h2>Medicos</h2>
+  <p class="ayuda">Cada medico recibe una cuenta de acceso con su DNI como usuario. Desde "Horario" se definen los dias y horas en que atiende.</p>
+
+  <div class="acciones" *ngIf="!mostrarForm">
+    <button type="button" class="primario" (click)="nuevo()">Agregar medico</button>
+  </div>
+
+  <form (ngSubmit)="guardar()" class="formulario" *ngIf="mostrarForm">
+    <h3>{{ editandoId ? 'Editar medico' : 'Nuevo medico' }}</h3>
+    <label>
+      DNI
+      <input type="text" [(ngModel)]="form.dni" name="dni" maxlength="8" inputmode="numeric" required>
+    </label>
+    <label>
+      Colegiatura
+      <input type="text" [(ngModel)]="form.colegiatura" name="colegiatura" maxlength="20" placeholder="CMP 012345" required>
+    </label>
+    <label>
+      Nombres
+      <input type="text" [(ngModel)]="form.nombres" name="nombres" maxlength="80" required>
+    </label>
+    <label>
+      Apellidos
+      <input type="text" [(ngModel)]="form.apellidos" name="apellidos" maxlength="80" required>
+    </label>
+    <label>
+      Especialidad
+      <select [(ngModel)]="form.especialidadId" name="especialidadId" required>
+        <option [ngValue]="0">Seleccione...</option>
+        <option *ngFor="let e of especialidades" [ngValue]="e.id">{{ e.nombre }}</option>
+      </select>
+    </label>
+    <label>
+      {{ editandoId ? 'Nueva contrasena (opcional)' : 'Contrasena inicial (opcional, por defecto medico123)' }}
+      <input type="password" [(ngModel)]="form.clave" name="clave" maxlength="60" autocomplete="new-password">
+    </label>
+    <div class="acciones">
+      <button type="submit" class="primario" [disabled]="cargando">{{ editandoId ? 'Guardar cambios' : 'Registrar medico' }}</button>
+      <button type="button" (click)="cerrar()">Cancelar</button>
+    </div>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table *ngIf="medicos.length > 0">
+    <thead>
+      <tr>
+        <th>Medico</th>
+        <th>DNI</th>
+        <th>Colegiatura</th>
+        <th>Especialidad</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of medicos">
+        <td>{{ m.apellidos }}, {{ m.nombres }}</td>
+        <td>{{ m.dni }}</td>
+        <td>{{ m.colegiatura }}</td>
+        <td>{{ m.especialidad.nombre }}</td>
+        <td class="acciones-fila">
+          <a class="enlace-boton" [routerLink]="['/admin/medicos', m.id, 'horarios']">Horario</a>
+          <button type="button" (click)="editar(m)">Editar</button>
+          <button type="button" class="peligro" (click)="eliminar(m)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

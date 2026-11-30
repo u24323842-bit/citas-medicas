@@ -6,6 +6,7 @@ export interface Especialidad {
 
 export interface Medico {
   id: number;
+  dni: string;
   nombres: string;
   apellidos: string;
   colegiatura: string;
