@@ -5,12 +5,18 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 ## [v1.1.0] - en desarrollo (Proyecto Final)
 
 ### Añadido (Added)
+- **Autenticación y roles (CU-01):** tabla `usuario` con contraseña cifrada (BCrypt) y cuatro roles
+  (PACIENTE, RECEPCIONISTA, MEDICO, ADMIN); inicio de sesión con token JWT (`POST /api/auth/login`),
+  registro de pacientes desde el portal (`POST /api/auth/registro`) y sesión vigente (`GET /api/auth/yo`).
+  Spring Security protege toda la API: el catálogo es público, lo demás exige token, y un paciente solo
+  accede a sus propias citas y datos. En Angular: pantallas de login y registro, interceptor que envía
+  el token, guardas de ruta por rol y menú según el rol. Cuentas iniciales creadas al arrancar.
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 11 pruebas automatizadas (reglas de negocio de `CitaService` y API con MockMvc).
+- **Pruebas:** 15 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login y control de acceso por rol).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.

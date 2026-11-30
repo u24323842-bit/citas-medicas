@@ -1,6 +1,6 @@
-<section class="tarjeta" *ngIf="paciente">
+<section class="tarjeta" *ngIf="sesion">
   <h2>Reservar una cita</h2>
-  <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }})</p>
+  <p class="ayuda">Paciente: <strong>{{ sesion.nombre }}</strong> (DNI {{ sesion.dni }})</p>
 
   <form (ngSubmit)="buscarDisponibilidad()" class="formulario">
     <label>

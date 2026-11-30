@@ -5,11 +5,9 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Paciente } from '../models/catalogo';
 
-const CLAVE_SESION = 'vitalis.paciente';
-
 /**
- * Registro y consulta de pacientes. El paciente identificado se guarda en
- * el navegador para que el portal sepa quien reserva.
+ * Consulta y registro de pacientes para el personal de recepcion.
+ * El paciente crea su propia cuenta con SesionService.registrar().
  */
 @Injectable({ providedIn: 'root' })
 export class PacienteService {
@@ -24,31 +22,5 @@ export class PacienteService {
 
   registrar(paciente: Paciente): Observable<Paciente> {
     return this.http.post<Paciente>(this.api, paciente);
-  }
-
-  /** Paciente identificado en este navegador, o null. */
-  actual(): Paciente | null {
-    try {
-      const guardado = localStorage.getItem(CLAVE_SESION);
-      return guardado ? JSON.parse(guardado) as Paciente : null;
-    } catch {
-      return null;
-    }
-  }
-
-  identificar(paciente: Paciente): void {
-    try {
-      localStorage.setItem(CLAVE_SESION, JSON.stringify(paciente));
-    } catch {
-      /* almacenamiento no disponible: la sesion dura lo que dure la pagina */
-    }
-  }
-
-  salir(): void {
-    try {
-      localStorage.removeItem(CLAVE_SESION);
-    } catch {
-      /* nada que limpiar */
-    }
   }
 }

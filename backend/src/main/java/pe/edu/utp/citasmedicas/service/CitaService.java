@@ -170,6 +170,11 @@ public class CitaService {
     }
 
     @Transactional(readOnly = true)
+    public CitaResponse obtener(Long id) {
+        return CitaResponse.de(buscar(id));
+    }
+
+    @Transactional(readOnly = true)
     public List<CitaResponse> listar() {
         return citaRepository.findAll().stream().map(CitaResponse::de).toList();
     }
