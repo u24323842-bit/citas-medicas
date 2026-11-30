@@ -54,20 +54,20 @@ class AdministracionApiTest {
     void elAdministradorCreaEditaYEliminaEspecialidades() throws Exception {
         String admin = login("admin", "admin123");
         String cuerpo = mvc.perform(post("/api/especialidades").header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"Dermatologia\",\"descripcion\":\"Piel\"}"))
+                        .content("{\"nombre\":\"Reumatologia\",\"descripcion\":\"Articulaciones\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.nombre", is("Dermatologia")))
+                .andExpect(jsonPath("$.nombre", is("Reumatologia")))
                 .andReturn().getResponse().getContentAsString();
         int id = JsonPath.read(cuerpo, "$.id");
 
         mvc.perform(post("/api/especialidades").header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"dermatologia\"}"))
+                        .content("{\"nombre\":\"reumatologia\"}"))
                 .andExpect(status().isConflict());
 
         mvc.perform(put("/api/especialidades/" + id).header("Authorization", admin).contentType(JSON)
-                        .content("{\"nombre\":\"Dermatologia clinica\"}"))
+                        .content("{\"nombre\":\"Reumatologia clinica\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre", is("Dermatologia clinica")));
+                .andExpect(jsonPath("$.nombre", is("Reumatologia clinica")));
 
         // una especialidad con medicos no se elimina
         mvc.perform(delete("/api/especialidades/1").header("Authorization", admin))
@@ -82,7 +82,7 @@ class AdministracionApiTest {
     void elAdministradorCreaUnMedicoConSuCuentaYSusHorariosGobiernanLaDisponibilidad() throws Exception {
         String admin = login("admin", "admin123");
         String medico = """
-                {"dni":"50000001","nombres":"Elena","apellidos":"Vargas Luna","colegiatura":"CMP 099001",
+                {"dni":"50000001","nombres":"Tania","apellidos":"Ochoa Lima","colegiatura":"CMP 099001",
                  "especialidadId":1,"clave":"clave123"}
                 """;
         String cuerpo = mvc.perform(post("/api/medicos").header("Authorization", admin).contentType(JSON).content(medico))

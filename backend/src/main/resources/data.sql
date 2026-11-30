@@ -187,3 +187,358 @@ SELECT m.id, 'THURSDAY', '14:00', '20:00' FROM medico m WHERE m.colegiatura = 'C
 INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
 SELECT m.id, 'FRIDAY', '14:00', '20:00' FROM medico m WHERE m.colegiatura = 'COP 020917'
   AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '14:00');
+
+-- Especialidades y medicos adicionales (ampliacion del catalogo)
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Cardiologia', 'Enfermedades del corazon y el sistema circulatorio'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Cardiologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Dermatologia', 'Enfermedades de la piel'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Dermatologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Traumatologia', 'Lesiones de huesos, musculos y articulaciones'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Traumatologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Oftalmologia', 'Salud de los ojos y la vision'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Oftalmologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Otorrinolaringologia', 'Oido, nariz y garganta'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Otorrinolaringologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Gastroenterologia', 'Aparato digestivo'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Gastroenterologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Psicologia', 'Salud mental y bienestar emocional'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Psicologia');
+INSERT INTO especialidad (nombre, descripcion)
+SELECT 'Nutricion', 'Alimentacion y control de peso'
+WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Nutricion');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '48901234', 'Fernando', 'Alvarado Pinto', 'CMP 038452', (SELECT id FROM especialidad WHERE nombre = 'Medicina general')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 038452');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '49012345', 'Diana', 'Rojas Cabrera', 'CMP 061278', (SELECT id FROM especialidad WHERE nombre = 'Cardiologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 061278');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '50123456', 'Ricardo', 'Benavides Ortiz', 'CMP 044910', (SELECT id FROM especialidad WHERE nombre = 'Cardiologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 044910');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '51234567', 'Elena', 'Vargas Luna', 'CMP 057733', (SELECT id FROM especialidad WHERE nombre = 'Dermatologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 057733');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '52345678', 'Hugo', 'Espinoza Reyes', 'CMP 049086', (SELECT id FROM especialidad WHERE nombre = 'Dermatologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 049086');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '53456789', 'Marco', 'Delgado Vera', 'CMP 052117', (SELECT id FROM especialidad WHERE nombre = 'Traumatologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 052117');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '54567890', 'Paola', 'Sanchez Mori', 'CMP 058640', (SELECT id FROM especialidad WHERE nombre = 'Traumatologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 058640');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '55678901', 'Gabriel', 'Nunez Aguilar', 'CMP 046395', (SELECT id FROM especialidad WHERE nombre = 'Oftalmologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 046395');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '56789012', 'Claudia', 'Ponce Zapata', 'CMP 059821', (SELECT id FROM especialidad WHERE nombre = 'Oftalmologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 059821');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '57890123', 'Alberto', 'Guerrero Lazo', 'CMP 043208', (SELECT id FROM especialidad WHERE nombre = 'Otorrinolaringologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 043208');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '58901234', 'Veronica', 'Campos Ruiz', 'CMP 060514', (SELECT id FROM especialidad WHERE nombre = 'Otorrinolaringologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 060514');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '59012345', 'Sergio', 'Medina Cordova', 'CMP 047762', (SELECT id FROM especialidad WHERE nombre = 'Gastroenterologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 047762');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '60123456', 'Natalia', 'Herrera Soto', 'CMP 062039', (SELECT id FROM especialidad WHERE nombre = 'Gastroenterologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 062039');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '61234567', 'Andrea', 'Vilchez Pardo', 'CPsP 021344', (SELECT id FROM especialidad WHERE nombre = 'Psicologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CPsP 021344');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '62345678', 'Daniel', 'Quiroga Leon', 'CPsP 024781', (SELECT id FROM especialidad WHERE nombre = 'Psicologia')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CPsP 024781');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '63456789', 'Karina', 'Montes Rivas', 'CNP 006512', (SELECT id FROM especialidad WHERE nombre = 'Nutricion')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CNP 006512');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '64567890', 'Luis', 'Paredes Ibanez', 'CNP 007925', (SELECT id FROM especialidad WHERE nombre = 'Nutricion')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CNP 007925');
+INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
+SELECT '65678901', 'Silvia', 'Arce Villanueva', 'CMP 063307', (SELECT id FROM especialidad WHERE nombre = 'Pediatria')
+WHERE NOT EXISTS (SELECT 1 FROM medico WHERE colegiatura = 'CMP 063307');
+
+-- Horarios de atencion de los medicos adicionales
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 038452'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '15:00', '18:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '15:00', '18:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '15:00', '18:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '15:00', '18:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '15:00', '18:00' FROM medico m WHERE m.colegiatura = 'CMP 061278'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 044910'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 044910'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 044910'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '10:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 057733'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '10:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '10:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 057733'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '10:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '10:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 057733'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '10:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 049086'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 049086'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 049086'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 049086'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 049086'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 052117'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 052117'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 052117'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 052117'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CMP 052117'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 058640'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:30', '13:30' FROM medico m WHERE m.colegiatura = 'CMP 046395'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:30');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:30', '13:30' FROM medico m WHERE m.colegiatura = 'CMP 046395'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:30');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:30', '13:30' FROM medico m WHERE m.colegiatura = 'CMP 046395'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:30');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:30', '13:30' FROM medico m WHERE m.colegiatura = 'CMP 046395'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:30');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:30', '13:30' FROM medico m WHERE m.colegiatura = 'CMP 046395'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:30');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 059821'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CMP 059821'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 059821'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '09:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 043208'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '09:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 043208'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '09:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 043208'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '09:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 043208'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '09:00', '14:00' FROM medico m WHERE m.colegiatura = 'CMP 043208'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '15:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 060514'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '15:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 060514'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '15:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 060514'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 047762'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 047762'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 047762'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 047762'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:00', '12:00' FROM medico m WHERE m.colegiatura = 'CMP 047762'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 062039'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 062039'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 062039'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '09:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '09:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '16:00', '19:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '16:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '16:00', '19:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '16:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '16:00', '19:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '16:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '16:00', '19:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '16:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '16:00', '19:00' FROM medico m WHERE m.colegiatura = 'CPsP 021344'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '16:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '08:00', '13:00' FROM medico m WHERE m.colegiatura = 'CPsP 024781'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '08:00', '14:00' FROM medico m WHERE m.colegiatura = 'CNP 006512'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '08:00', '14:00' FROM medico m WHERE m.colegiatura = 'CNP 006512'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '08:00', '14:00' FROM medico m WHERE m.colegiatura = 'CNP 006512'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '08:00', '14:00' FROM medico m WHERE m.colegiatura = 'CNP 006512'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '08:00', '14:00' FROM medico m WHERE m.colegiatura = 'CNP 006512'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '08:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CNP 007925'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CNP 007925'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'SATURDAY', '15:00', '20:00' FROM medico m WHERE m.colegiatura = 'CNP 007925'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'SATURDAY' AND h.hora_inicio = '15:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'MONDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 063307'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'MONDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'TUESDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 063307'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'TUESDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'WEDNESDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 063307'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'WEDNESDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'THURSDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 063307'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'THURSDAY' AND h.hora_inicio = '14:00');
+INSERT INTO horario_atencion (medico_id, dia_semana, hora_inicio, hora_fin)
+SELECT m.id, 'FRIDAY', '14:00', '19:00' FROM medico m WHERE m.colegiatura = 'CMP 063307'
+  AND NOT EXISTS (SELECT 1 FROM horario_atencion h WHERE h.medico_id = m.id AND h.dia_semana = 'FRIDAY' AND h.hora_inicio = '14:00');

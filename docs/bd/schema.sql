@@ -81,5 +81,5 @@ CREATE TABLE notificacion (
 );
 
 -- Datos iniciales: los carga la aplicacion al arrancar desde
--- backend/src/main/resources/data.sql (4 especialidades, 8 medicos con sus horarios de atencion y un paciente de prueba)
+-- backend/src/main/resources/data.sql (12 especialidades, 26 medicos con sus horarios de atencion y un paciente de prueba)
 -- y CargadorUsuarios crea las cuentas iniciales (admin, recepcion, un usuario por medico y el paciente de prueba).

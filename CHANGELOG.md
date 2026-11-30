@@ -39,6 +39,9 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   tasa de atención y pacientes nuevos (`GET /api/reportes?desde=&hasta=`), con exportación del detalle a
   CSV (`/api/reportes/citas.csv`). Pantalla de Reportes para recepción y administración. La ficha del
   paciente guarda su fecha de registro (`registrado_en`).
+- **Datos de ejemplo:** 12 especialidades (medicina general, pediatría, ginecología, odontología, cardiología,
+  dermatología, traumatología, oftalmología, otorrinolaringología, gastroenterología, psicología y nutrición)
+  y 26 médicos con horarios de atención variados, cada uno con su cuenta.
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
