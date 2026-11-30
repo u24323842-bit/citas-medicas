@@ -1,0 +1,89 @@
+<section class="tarjeta">
+  <h2>Ventanilla</h2>
+  <p class="ayuda">Atencion presencial o telefonica: busque al paciente por DNI, registrelo si es nuevo y reserve la cita a su nombre.</p>
+
+  <form (ngSubmit)="buscarPaciente()" class="fila" *ngIf="!paciente && !mostrarRegistro">
+    <label>
+      DNI del paciente
+      <input type="text" [(ngModel)]="dni" name="dni" maxlength="8" inputmode="numeric" placeholder="8 digitos" autofocus>
+    </label>
+    <button type="submit" class="primario" [disabled]="cargando">Buscar</button>
+  </form>
+
+  <form (ngSubmit)="registrarPaciente()" *ngIf="mostrarRegistro" class="formulario">
+    <h3>Ficha del paciente nuevo</h3>
+    <label>
+      DNI
+      <input type="text" [(ngModel)]="nuevo.dni" name="dniNuevo" maxlength="8" readonly>
+    </label>
+    <label>
+      Nombres
+      <input type="text" [(ngModel)]="nuevo.nombres" name="nombres" maxlength="80" required>
+    </label>
+    <label>
+      Apellidos
+      <input type="text" [(ngModel)]="nuevo.apellidos" name="apellidos" maxlength="80" required>
+    </label>
+    <label>
+      Telefono
+      <input type="text" [(ngModel)]="nuevo.telefono" name="telefono" maxlength="9" inputmode="numeric" placeholder="9 digitos (opcional)">
+    </label>
+    <label>
+      Correo
+      <input type="email" [(ngModel)]="nuevo.correo" name="correo" maxlength="120" required>
+    </label>
+    <div class="acciones">
+      <button type="submit" class="primario" [disabled]="cargando">Registrar paciente</button>
+      <button type="button" (click)="mostrarRegistro = false; aviso = ''">Volver</button>
+    </div>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }} <a *ngIf="ultimaCita" [routerLink]="['/citas', ultimaCita.id]">Ver comprobante</a></p>
+  <p class="aviso" *ngIf="aviso">{{ aviso }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <ng-container *ngIf="paciente">
+    <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }}, {{ paciente.telefono || 'sin telefono' }}, {{ paciente.correo }})
+      <button type="button" (click)="cambiarPaciente()">Otro paciente</button>
+    </p>
+
+    <form (ngSubmit)="buscarDisponibilidad()" class="formulario">
+      <label>
+        Especialidad
+        <select [(ngModel)]="especialidadId" name="especialidad" (ngModelChange)="cambiarEspecialidad()">
+          <option [ngValue]="0">Seleccione...</option>
+          <option *ngFor="let e of especialidades" [ngValue]="e.id">{{ e.nombre }}</option>
+        </select>
+      </label>
+      <label>
+        Medico
+        <select [(ngModel)]="medicoId" name="medico" [disabled]="!medicos.length" (ngModelChange)="cambiarMedico()">
+          <option [ngValue]="0">{{ medicos.length ? 'Seleccione...' : 'Elija primero la especialidad' }}</option>
+          <option *ngFor="let m of medicos" [ngValue]="m.id">{{ m.nombres }} {{ m.apellidos }} ({{ m.colegiatura }})</option>
+        </select>
+        <small class="ayuda" *ngIf="horarioMedico">Atiende: {{ horarioMedico }}</small>
+      </label>
+      <label>
+        Fecha
+        <input type="date" [(ngModel)]="fecha" name="fecha" [min]="fechaMinima">
+      </label>
+      <label>
+        Motivo (opcional)
+        <input type="text" [(ngModel)]="motivo" name="motivo" maxlength="250">
+      </label>
+      <div class="acciones">
+        <button type="submit" class="primario" [disabled]="cargando">Buscar disponibilidad</button>
+      </div>
+    </form>
+
+    <ng-container *ngIf="buscado">
+      <h3>Horarios disponibles</h3>
+      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese dia. Pruebe otra fecha u otro medico.</p>
+      <ul class="horarios">
+        <li *ngFor="let horario of horariosLibres">
+          <button type="button" (click)="reservar(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
+        </li>
+      </ul>
+    </ng-container>
+  </ng-container>
+</section>

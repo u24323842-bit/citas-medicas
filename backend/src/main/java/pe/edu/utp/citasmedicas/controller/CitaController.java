@@ -35,19 +35,22 @@ public class CitaController {
 
     /**
      * Lista citas. Con ?dni= devuelve las del paciente; con ?fecha= la agenda
-     * del dia (personal de la clinica); sin parametros, todas (personal).
+     * del dia (personal de la clinica), filtrable por ?medicoId= y ?estado=;
+     * sin parametros, todas (personal).
      */
     @GetMapping
     public List<CitaResponse> listar(
             @RequestParam(required = false) String dni,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) Long medicoId,
+            @RequestParam(required = false) EstadoCita estado) {
         if (dni != null) {
             sesionActual.exigirPacienteConDni(dni);
             return citaService.citasDelPaciente(dni);
         }
         sesionActual.exigirPersonal();
         if (fecha != null) {
-            return citaService.agendaDelDia(fecha);
+            return citaService.agendaDelDia(fecha, medicoId, estado);
         }
         return citaService.listar();
     }

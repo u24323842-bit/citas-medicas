@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { Cita } from '../models/cita';
@@ -8,6 +7,7 @@ import { Sesion } from '../models/sesion';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { ReprogramarComponent } from '../compartido/reprogramar.component';
 
 /** Horas minimas de anticipacion para cancelar o reprogramar (misma regla que la API, CU-04). */
 const ANTICIPACION_HORAS = 4;
@@ -19,7 +19,7 @@ const ANTICIPACION_HORAS = 4;
 @Component({
   selector: 'app-mis-citas',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, RouterLink, ReprogramarComponent],
   templateUrl: './mis-citas.component.html'
 })
 export class MisCitasComponent implements OnInit {
@@ -28,14 +28,7 @@ export class MisCitasComponent implements OnInit {
   citas: Cita[] = [];
   mensaje = '';
   error = '';
-
-  /** Cita que se esta reprogramando y los turnos libres del nuevo dia elegido. */
   reprogramando: Cita | null = null;
-  nuevaFecha = '';
-  fechaMinima = new Date().toISOString().substring(0, 10);
-  horariosLibres: string[] = [];
-  buscado = false;
-  cargando = false;
 
   constructor(private citaService: CitaService, private sesionService: SesionService) {}
 
@@ -84,63 +77,15 @@ export class MisCitasComponent implements OnInit {
   }
 
   iniciarReprogramacion(cita: Cita): void {
-    this.reprogramando = cita;
-    this.nuevaFecha = cita.fechaHora.substring(0, 10);
-    this.horariosLibres = [];
-    this.buscado = false;
     this.mensaje = '';
     this.error = '';
-    this.buscarTurnos();
+    this.reprogramando = cita;
   }
 
-  cerrarReprogramacion(): void {
+  reprogramada(cita: Cita): void {
     this.reprogramando = null;
-    this.horariosLibres = [];
-    this.buscado = false;
-  }
-
-  buscarTurnos(): void {
-    if (!this.reprogramando || !this.nuevaFecha) {
-      return;
-    }
-    this.cargando = true;
-    this.error = '';
-    this.citaService.disponibilidad(this.reprogramando.medicoId, this.nuevaFecha).subscribe({
-      next: (horarios) => {
-        this.cargando = false;
-        this.horariosLibres = horarios;
-        this.buscado = true;
-      },
-      error: (e) => {
-        this.cargando = false;
-        this.error = mensajeDeError(e);
-      }
-    });
-  }
-
-  confirmarReprogramacion(horario: string): void {
-    if (!this.reprogramando) {
-      return;
-    }
-    const cita = this.reprogramando;
-    this.cargando = true;
-    this.error = '';
-    this.citaService.reprogramar(cita.id, horario).subscribe({
-      next: (actualizada) => {
-        this.cargando = false;
-        this.mensaje = `Cita ${actualizada.id} reprogramada para el ${this.fecha(actualizada.fechaHora)} con ${actualizada.medicoNombre}.`;
-        this.cerrarReprogramacion();
-        this.cargar();
-      },
-      error: (e) => {
-        this.cargando = false;
-        this.error = mensajeDeError(e);
-      }
-    });
-  }
-
-  hora(iso: string): string {
-    return iso.substring(11, 16);
+    this.mensaje = `Cita ${cita.id} reprogramada para el ${this.fecha(cita.fechaHora)} con ${cita.medicoNombre}.`;
+    this.cargar();
   }
 
   fecha(iso: string): string {

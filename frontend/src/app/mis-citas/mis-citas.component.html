@@ -5,26 +5,7 @@
   <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
-  <div class="reprogramar" *ngIf="reprogramando as r">
-    <h3>Reprogramar la cita {{ r.id }} con {{ r.medicoNombre }} ({{ r.especialidad }})</h3>
-    <p class="ayuda">Actualmente: {{ fecha(r.fechaHora) }}. Elija el nuevo dia y luego el turno.</p>
-    <form class="fila" (ngSubmit)="buscarTurnos()">
-      <label>
-        Nuevo dia
-        <input type="date" [(ngModel)]="nuevaFecha" name="nuevaFecha" [min]="fechaMinima" (change)="buscarTurnos()">
-      </label>
-      <button type="submit" [disabled]="cargando">Ver turnos</button>
-      <button type="button" (click)="cerrarReprogramacion()">Cancelar</button>
-    </form>
-    <ng-container *ngIf="buscado">
-      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres ese dia. Pruebe otra fecha.</p>
-      <ul class="horarios">
-        <li *ngFor="let h of horariosLibres">
-          <button type="button" (click)="confirmarReprogramacion(h)" [disabled]="cargando">{{ hora(h) }}</button>
-        </li>
-      </ul>
-    </ng-container>
-  </div>
+  <app-reprogramar [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
 
   <table *ngIf="citas.length > 0">
     <thead>
