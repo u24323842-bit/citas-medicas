@@ -29,12 +29,18 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - **Agenda del médico (CU-05, Médico):** vista de su propia agenda por día o por semana (agrupada por
   día), con el motivo de consulta; confirma y marca como atendidas solo sus citas. La API fuerza el
   filtro por su médico aunque pida otro (`GET /api/citas?fecha=&hasta=`, rango máximo de 31 días).
+- **Notificaciones por correo (CU-07, Issue #5):** correo al paciente al reservar, reprogramar y cancelar, y
+  recordatorio automático 24 horas antes de la cita (tarea programada cada 15 minutos, una sola vez por
+  cita). Cada correo queda en la tabla `notificacion` (destinatario, asunto, cuerpo, estado, error);
+  con `SPRING_MAIL_HOST` configurado se envía por SMTP y sin él queda REGISTRADA. Pantalla de
+  Notificaciones para recepción y administración (registro, detalle del correo, emitir recordatorios a
+  mano) y correos de la cita en el comprobante.
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 23 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación, recepción y agenda del médico).
+- **Pruebas:** 25 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración, reprogramación, recepción, agenda del médico y notificaciones).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.
@@ -55,7 +61,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   `/admin/medicos/9/horarios`) el navegador buscaba los scripts en la carpeta equivocada y la página quedaba en blanco.
 
 ### Eliminado (Removed)
-- Configuración de correo sin implementación y el mensaje de "correo de confirmación" que no se enviaba.
+- La configuración de correo sin implementación de v1.0.0 (reemplazada por el módulo de notificaciones).
 
 ## [v1.0.0] - 2026-10-17
 

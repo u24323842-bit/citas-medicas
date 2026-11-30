@@ -51,7 +51,7 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (23 pruebas sobre H2):
+Pruebas automatizadas del backend (25 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -71,6 +71,9 @@ Sin el perfil `dev`, la API lee la conexion de variables de entorno:
 | `JWT_HORAS` | vigencia del token en horas | `8` |
 | `ADMIN_PASSWORD` | contrasena inicial del usuario `admin` | `admin123` |
 | `ANTICIPACION_HORAS` | horas minimas para que el paciente cancele o reprograme | `4` |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | servidor SMTP para enviar los correos; sin `SPRING_MAIL_HOST` los correos solo se registran | (vacio) |
+| `MAIL_FROM` | remitente de los correos | `citas@clinicavitalis.pe` |
+| `RECORDATORIOS_HORAS_ANTES` | con cuantas horas de anticipacion se emite el recordatorio | `24` |
 
 Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 `backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
@@ -101,6 +104,15 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
   la cancela (sin la restriccion de 4 horas) y abre el comprobante.
 - **Ventanilla** (`/recepcion/ventanilla`): busca al paciente por DNI, registra su ficha si es nuevo
   y reserva la cita a su nombre. Ese paciente puede crear luego su cuenta sobre la misma ficha.
+
+### Notificaciones (CU-07)
+
+- El sistema emite un correo al paciente al reservar, reprogramar y cancelar, y un recordatorio
+  automatico 24 horas antes de la cita (revisa cada 15 minutos; una vez por cita).
+- Cada correo queda registrado en la tabla `notificacion`. Si hay servidor SMTP configurado se envia;
+  si no, queda como REGISTRADA (util para la demostracion sin cuenta de correo).
+- **Notificaciones** (`/notificaciones`, recepcion y administracion): registro de correos, detalle de cada
+  uno y boton para emitir los recordatorios a mano. El comprobante muestra los correos de su cita.
 
 ### Agenda del medico (rol MEDICO)
 
@@ -150,6 +162,9 @@ Los turnos duran 30 minutos y solo existen dentro de los bloques de atencion del
 | PUT | /api/citas/{id}?fechaHora= | Reprograma una cita (paciente: minimo 4 h de anticipacion) |
 | PUT | /api/citas/{id}/estado?valor= | Recepcion o medico (solo sus citas): CONFIRMADA o ATENDIDA |
 | DELETE | /api/citas/{id} | Cancela una cita (paciente: minimo 4 h de anticipacion) |
+| GET | /api/notificaciones?desde=&hasta= | Registro de correos emitidos (personal) |
+| GET | /api/notificaciones/cita/{id} | Correos de una cita (el paciente solo de las suyas) |
+| POST | /api/notificaciones/recordatorios | Emite ahora los recordatorios pendientes (personal) |
 | GET | /actuator/health | Estado del servicio |
 
 Salvo las rutas publicas, todas exigen la cabecera `Authorization: Bearer <token>`.

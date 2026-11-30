@@ -452,3 +452,20 @@ label small.ayuda {
   background: var(--color-primario);
   color: #fff;
 }
+
+/* Notificaciones */
+pre.correo {
+  white-space: pre-wrap;
+  font-family: inherit;
+  background: #fff;
+  border: 1px solid #d5e2e8;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.lista-correos {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: #5b6b73;
+  font-size: 0.9rem;
+}
