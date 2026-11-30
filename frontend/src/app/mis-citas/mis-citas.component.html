@@ -1,24 +1,34 @@
-<h2>Mis citas</h2>
+<section class="tarjeta" *ngIf="paciente">
+  <h2>Mis citas</h2>
+  <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }})</p>
 
-<table>
-  <thead>
-    <tr>
-      <th>Fecha y hora</th>
-      <th>Medico</th>
-      <th>Estado</th>
-      <th>Acciones</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let cita of citas">
-      <td>{{ cita.fechaHora }}</td>
-      <td>{{ cita.medicoId }}</td>
-      <td>{{ cita.estado }}</td>
-      <td>
-        <button (click)="cancelar(cita)">Cancelar</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
 
-<p *ngIf="citas.length === 0">No tiene citas registradas.</p>
+  <table *ngIf="citas.length > 0">
+    <thead>
+      <tr>
+        <th>Codigo</th>
+        <th>Fecha y hora</th>
+        <th>Especialidad</th>
+        <th>Medico</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cita of citas">
+        <td>{{ cita.id }}</td>
+        <td>{{ fecha(cita.fechaHora) }}</td>
+        <td>{{ cita.especialidad }}</td>
+        <td>{{ cita.medicoNombre }}</td>
+        <td><span class="estado" [attr.data-estado]="cita.estado">{{ cita.estado }}</span></td>
+        <td>
+          <button type="button" *ngIf="puedeCancelar(cita)" (click)="cancelar(cita)">Cancelar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="aviso" *ngIf="citas.length === 0 && !error">No tiene citas registradas.</p>
+</section>

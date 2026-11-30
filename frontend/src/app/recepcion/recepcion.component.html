@@ -1,0 +1,45 @@
+<section class="tarjeta">
+  <h2>Panel de recepcion</h2>
+  <p class="ayuda">Agenda del dia de la Clinica Vitalis. {{ resumen }}.</p>
+
+  <form class="fila" (ngSubmit)="cargar()">
+    <label>
+      Fecha
+      <input type="date" [(ngModel)]="fecha" name="fecha" (change)="cargar()">
+    </label>
+    <button type="submit">Actualizar</button>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table *ngIf="citas.length > 0">
+    <thead>
+      <tr>
+        <th>Hora</th>
+        <th>Paciente</th>
+        <th>DNI</th>
+        <th>Especialidad</th>
+        <th>Medico</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of citas">
+        <td>{{ hora(c.fechaHora) }}</td>
+        <td>{{ c.pacienteNombre }}</td>
+        <td>{{ c.pacienteDni }}</td>
+        <td>{{ c.especialidad }}</td>
+        <td>{{ c.medicoNombre }}</td>
+        <td><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></td>
+        <td class="acciones-fila">
+          <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')">Confirmar</button>
+          <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')">Atendida</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="aviso" *ngIf="citas.length === 0 && !error">No hay citas registradas para esa fecha.</p>
+</section>

@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Cita } from '../models/cita';
+import { environment } from '../../environments/environment';
+import { Cita, EstadoCita, NuevaCita } from '../models/cita';
 
 /**
  * Consume los servicios REST de citas publicados por el backend.
@@ -10,28 +11,37 @@ import { Cita } from '../models/cita';
 @Injectable({ providedIn: 'root' })
 export class CitaService {
 
-  private readonly api = 'http://localhost:8080/api/citas';
+  private readonly api = `${environment.apiUrl}/citas`;
 
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Cita[]> {
-    return this.http.get<Cita[]>(this.api);
+  /** Citas del paciente identificado por su DNI. */
+  delPaciente(dni: string): Observable<Cita[]> {
+    return this.http.get<Cita[]>(this.api, { params: { dni } });
   }
 
+  /** Agenda del dia para el panel de recepcion (fecha AAAA-MM-DD). */
+  agendaDelDia(fecha: string): Observable<Cita[]> {
+    return this.http.get<Cita[]>(this.api, { params: { fecha } });
+  }
+
+  /** Horarios libres (ISO) de un medico en una fecha AAAA-MM-DD. */
   disponibilidad(medicoId: number, fecha: string): Observable<string[]> {
     return this.http.get<string[]>(`${this.api}/disponibilidad`, {
       params: { medicoId, fecha }
     });
   }
 
-  reservar(cita: Cita): Observable<Cita> {
+  reservar(cita: NuevaCita): Observable<Cita> {
     return this.http.post<Cita>(this.api, cita);
   }
 
   reprogramar(id: number, fechaHora: string): Observable<Cita> {
-    return this.http.put<Cita>(`${this.api}/${id}`, null, {
-      params: { fechaHora }
-    });
+    return this.http.put<Cita>(`${this.api}/${id}`, null, { params: { fechaHora } });
+  }
+
+  cambiarEstado(id: number, valor: EstadoCita): Observable<Cita> {
+    return this.http.put<Cita>(`${this.api}/${id}/estado`, null, { params: { valor } });
   }
 
   cancelar(id: number): Observable<void> {
