@@ -1,6 +1,6 @@
 <section class="tarjeta">
   <h2>Reportes</h2>
-  <p class="ayuda">Citas del periodo por estado, especialidad, medico y dia; tasa de cancelacion y pacientes nuevos. El detalle se exporta a CSV (se abre en Excel).</p>
+  <p class="ayuda">Citas del período por estado, especialidad, médico y día; tasa de cancelación y pacientes nuevos. El detalle se exporta a CSV (se abre en Excel).</p>
 
   <form class="fila" (ngSubmit)="generar()">
     <label>
@@ -18,7 +18,7 @@
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <ng-container *ngIf="reporte as r">
-    <p class="ayuda">Periodo del {{ fecha(r.desde) }} al {{ fecha(r.hasta) }}.</p>
+    <p class="ayuda">Período del {{ fecha(r.desde) }} al {{ fecha(r.hasta) }}.</p>
 
     <div class="indicadores">
       <div class="indicador"><span>Citas</span><strong>{{ r.totalCitas }}</strong></div>
@@ -26,12 +26,12 @@
       <div class="indicador"><span>Confirmadas</span><strong>{{ r.confirmadas }}</strong></div>
       <div class="indicador"><span>Atendidas</span><strong>{{ r.atendidas }}</strong></div>
       <div class="indicador"><span>Canceladas</span><strong>{{ r.canceladas }}</strong></div>
-      <div class="indicador"><span>Tasa de cancelacion</span><strong>{{ r.tasaCancelacion }} %</strong></div>
-      <div class="indicador"><span>Tasa de atencion</span><strong>{{ r.tasaAtencion }} %</strong></div>
+      <div class="indicador"><span>Tasa de cancelación</span><strong>{{ r.tasaCancelacion }} %</strong></div>
+      <div class="indicador"><span>Tasa de atención</span><strong>{{ r.tasaAtencion }} %</strong></div>
       <div class="indicador"><span>Pacientes nuevos</span><strong>{{ r.pacientesNuevos }}</strong></div>
     </div>
 
-    <p class="aviso" *ngIf="r.totalCitas === 0">No hay citas en el periodo.</p>
+    <p class="aviso" *ngIf="r.totalCitas === 0">No hay citas en el período.</p>
 
     <div class="dos-columnas" *ngIf="r.totalCitas > 0">
       <div>
@@ -54,10 +54,10 @@
         </table>
       </div>
       <div>
-        <h3>Por medico</h3>
+        <h3>Por médico</h3>
         <table>
           <thead>
-            <tr><th>Medico</th><th>Citas</th><th>Atendidas</th><th>Canceladas</th></tr>
+            <tr><th>Médico</th><th>Citas</th><th>Atendidas</th><th>Canceladas</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let f of r.porMedico">
@@ -72,7 +72,7 @@
     </div>
 
     <ng-container *ngIf="r.totalCitas > 0">
-      <h3>Por dia</h3>
+      <h3>Por día</h3>
       <table>
         <thead>
           <tr><th>Fecha</th><th>Citas</th><th>Canceladas</th></tr>

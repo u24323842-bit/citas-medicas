@@ -7,9 +7,9 @@ import { Notificacion, NotificacionService } from '../services/notificacion.serv
 import { mensajeDeError } from '../services/errores';
 
 const NOMBRE_TIPO: Record<string, string> = {
-  CONFIRMACION: 'Confirmacion',
-  REPROGRAMACION: 'Reprogramacion',
-  CANCELACION: 'Cancelacion',
+  CONFIRMACION: 'Confirmación',
+  REPROGRAMACION: 'Reprogramación',
+  CANCELACION: 'Cancelación',
   RECORDATORIO: 'Recordatorio 24 h'
 };
 
@@ -57,7 +57,7 @@ export class NotificacionesComponent implements OnInit {
     this.notificaciones.ejecutarRecordatorios().subscribe({
       next: (r) => {
         this.mensaje = r.emitidos === 0
-          ? 'No hay citas en las proximas 24 horas sin recordatorio.'
+          ? 'No hay citas en las próximas 24 horas sin recordatorio.'
           : `Se emitieron ${r.emitidos} recordatorio(s).`;
         this.cargar();
       },

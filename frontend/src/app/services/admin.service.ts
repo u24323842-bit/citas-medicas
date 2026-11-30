@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { Especialidad, Medico } from '../models/catalogo';
-import { EspecialidadRequest, HorarioAtencion, MedicoRequest, Usuario, UsuarioRequest } from '../models/admin';
+import { EspecialidadRequest, HorarioAtencion, HorarioResumen, MedicoRequest, Usuario, UsuarioRequest } from '../models/admin';
 
 /** Mantenimiento del catalogo, horarios y cuentas (rol ADMIN, CU-08). */
 @Injectable({ providedIn: 'root' })
@@ -46,6 +46,11 @@ export class AdminService {
 
   eliminarMedico(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/medicos/${id}`);
+  }
+
+  /** Bloques de atención de todos los médicos (para el panel de médicos). */
+  todosLosHorarios(): Observable<HorarioResumen[]> {
+    return this.http.get<HorarioResumen[]>(`${this.api}/medicos/horarios`);
   }
 
   // Horarios de atencion

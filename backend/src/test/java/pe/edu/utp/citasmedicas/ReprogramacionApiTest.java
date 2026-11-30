@@ -67,8 +67,8 @@ class ReprogramacionApiTest {
         // comprobante
         mvc.perform(get("/api/citas/" + id).header("Authorization", paciente))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pacienteNombre", is("Juan Perez Gomez")))
-                .andExpect(jsonPath("$.medicoNombre", is("Maria Torres Vega")))
+                .andExpect(jsonPath("$.pacienteNombre", is("Juan Pérez Gómez")))
+                .andExpect(jsonPath("$.medicoNombre", is("María Torres Vega")))
                 .andExpect(jsonPath("$.motivo", is("Control")));
 
         // reprograma a las 17:30 del mismo dia

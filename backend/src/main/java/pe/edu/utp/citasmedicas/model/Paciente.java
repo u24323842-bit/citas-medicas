@@ -19,7 +19,7 @@ public class Paciente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 digitos.")
+    @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 dígitos.")
     @Column(nullable = false, unique = true, length = 8)
     private String dni;
 
@@ -31,12 +31,12 @@ public class Paciente {
     @Column(nullable = false, length = 80)
     private String apellidos;
 
-    @Pattern(regexp = "\\d{9}", message = "El telefono debe tener 9 digitos.")
+    @Pattern(regexp = "\\d{9}", message = "El teléfono debe tener 9 dígitos.")
     @Column(length = 9)
     private String telefono;
 
     @NotBlank(message = "El correo es obligatorio.")
-    @Email(message = "El correo no es valido.")
+    @Email(message = "El correo no es válido.")
     @Column(nullable = false, length = 120)
     private String correo;
 

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * haya servidor de correo configurado, para auditoria y demostracion.
  */
 @Entity
-@Table(name = "notificacion")
+@Table(name = "notificación")
 public class Notificacion {
 
     public enum Tipo { CONFIRMACION, REPROGRAMACION, CANCELACION, RECORDATORIO }

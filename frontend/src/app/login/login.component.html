@@ -1,6 +1,6 @@
 <section class="tarjeta angosta">
-  <h2>Iniciar sesion</h2>
-  <p class="ayuda">Pacientes y medicos: ingresen con su DNI. Personal de recepcion y administracion: con su usuario.</p>
+  <h2>Iniciar sesión</h2>
+  <p class="ayuda">Pacientes y médicos: ingresen con su DNI. Personal de recepción y administración: con su usuario.</p>
 
   <form (ngSubmit)="entrar()" class="formulario">
     <label>
@@ -8,7 +8,7 @@
       <input type="text" [(ngModel)]="usuario" name="usuario" maxlength="60" autocomplete="username" autofocus>
     </label>
     <label>
-      Contrasena
+      Contraseña
       <input type="password" [(ngModel)]="clave" name="clave" maxlength="60" autocomplete="current-password">
     </label>
     <div class="acciones">
@@ -19,5 +19,5 @@
   <p class="aviso" *ngIf="aviso">{{ aviso }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
-  <p class="ayuda">¿Es paciente y aun no tiene cuenta? <a routerLink="/registro">Registrese aqui</a>.</p>
+  <p class="ayuda">¿Es paciente y aún no tiene cuenta? <a routerLink="/registro">Regístrese aquí</a>.</p>
 </section>

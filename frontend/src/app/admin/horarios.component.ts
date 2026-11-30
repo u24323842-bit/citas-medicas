@@ -57,7 +57,7 @@ export class HorariosComponent implements OnInit {
     const solapa = this.bloquesDe(this.nuevo.diaSemana)
       .some((b) => this.nuevo.horaInicio < b.horaFin && b.horaInicio < this.nuevo.horaFin);
     if (solapa) {
-      this.error = 'Ese bloque se superpone con otro del mismo dia.';
+      this.error = 'Ese bloque se superpone con otro del mismo día.';
       return;
     }
     this.bloques = [...this.bloques, { ...this.nuevo }];

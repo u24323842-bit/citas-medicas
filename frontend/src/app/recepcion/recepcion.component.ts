@@ -12,7 +12,7 @@ import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 import { ReprogramarComponent } from '../compartido/reprogramar.component';
 
-const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 /** Citas de un mismo dia, para la vista semanal. */
 interface GrupoDia {

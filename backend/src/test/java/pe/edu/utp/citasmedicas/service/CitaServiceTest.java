@@ -70,7 +70,7 @@ class CitaServiceTest {
 
         assertNotNull(cita.getId());
         assertEquals(EstadoCita.RESERVADA, cita.getEstado());
-        assertEquals("Juan Perez Gomez", cita.getPacienteNombre());
+        assertEquals("Juan Pérez Gómez", cita.getPacienteNombre());
         assertFalse(cita.getMedicoNombre().isBlank());
         assertFalse(cita.getEspecialidad().isBlank());
     }
@@ -136,7 +136,7 @@ class CitaServiceTest {
         LocalDateTime otroTurno = proximoDiaHabil().plusWeeks(1).atTime(8, 30);
 
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> estricto.cancelar(cita.getId(), true));
-        assertTrue(e.getMessage().contains("anticipacion"));
+        assertTrue(e.getMessage().contains("anticipación"));
         assertThrows(IllegalStateException.class, () -> estricto.reprogramar(cita.getId(), otroTurno, true));
 
         // recepcion (sin exigir anticipacion) si puede

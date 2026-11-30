@@ -57,7 +57,7 @@ public class ReporteService {
         DateTimeFormatter fecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         DateTimeFormatter hora = DateTimeFormatter.ofPattern("HH:mm");
         StringBuilder sb = new StringBuilder("﻿");
-        sb.append("Codigo;Fecha;Hora;Paciente;DNI;Especialidad;Medico;Estado;Motivo\n");
+        sb.append("Código;Fecha;Hora;Paciente;DNI;Especialidad;Médico;Estado;Motivo\n");
         for (Cita c : citasDelPeriodo(desde, hasta)) {
             sb.append(String.format("%06d", c.getId())).append(';')
               .append(c.getFechaHora().format(fecha)).append(';')
@@ -81,7 +81,7 @@ public class ReporteService {
             throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
         }
         if (hasta.isAfter(desde.plusDays(MAX_DIAS))) {
-            throw new IllegalArgumentException("El periodo maximo del reporte es de un anio.");
+            throw new IllegalArgumentException("El período máximo del reporte es de un año.");
         }
     }
 

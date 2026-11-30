@@ -28,7 +28,7 @@ export interface RegistroPaciente {
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   PACIENTE: 'Paciente',
-  RECEPCIONISTA: 'Recepcion',
-  MEDICO: 'Medico',
+  RECEPCIONISTA: 'Recepción',
+  MEDICO: 'Médico',
   ADMIN: 'Administrador'
 };

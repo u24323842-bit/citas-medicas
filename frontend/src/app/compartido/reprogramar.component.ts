@@ -17,10 +17,10 @@ import { mensajeDeError } from '../services/errores';
   template: `
     <div class="reprogramar" *ngIf="cita as r">
       <h3>Reprogramar la cita {{ r.id }} con {{ r.medicoNombre }} ({{ r.especialidad }})</h3>
-      <p class="ayuda">Paciente: {{ r.pacienteNombre }}. Actualmente: {{ fecha(r.fechaHora) }}. Elija el nuevo dia y luego el turno.</p>
+      <p class="ayuda">Paciente: {{ r.pacienteNombre }}. Actualmente: {{ fecha(r.fechaHora) }}. Elija el nuevo día y luego el turno.</p>
       <form class="fila" (ngSubmit)="buscarTurnos()">
         <label>
-          Nuevo dia
+          Nuevo día
           <input type="date" [(ngModel)]="nuevaFecha" name="nuevaFecha" [min]="fechaMinima" (change)="buscarTurnos()">
         </label>
         <button type="submit" [disabled]="cargando">Ver turnos</button>
@@ -28,7 +28,7 @@ import { mensajeDeError } from '../services/errores';
       </form>
       <p class="error" *ngIf="error">{{ error }}</p>
       <ng-container *ngIf="buscado">
-        <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres ese dia. Pruebe otra fecha.</p>
+        <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres ese día. Pruebe otra fecha.</p>
         <ul class="horarios">
           <li *ngFor="let h of horariosLibres">
             <button type="button" (click)="confirmar(h)" [disabled]="cargando">{{ hora(h) }}</button>
