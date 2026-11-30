@@ -51,7 +51,7 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (19 pruebas sobre H2):
+Pruebas automatizadas del backend (21 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -70,6 +70,7 @@ Sin el perfil `dev`, la API lee la conexion de variables de entorno:
 | `JWT_SECRETO` | clave de firma de los tokens (minimo 32 caracteres) | clave de desarrollo |
 | `JWT_HORAS` | vigencia del token en horas | `8` |
 | `ADMIN_PASSWORD` | contrasena inicial del usuario `admin` | `admin123` |
+| `ANTICIPACION_HORAS` | horas minimas para que el paciente cancele o reprograme | `4` |
 
 Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 `backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
@@ -88,7 +89,10 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 
 - **Reservar cita** (`/reserva`): elige especialidad, medico y fecha; el sistema muestra los dias
   en que atiende el medico y los turnos libres de 30 minutos dentro de su horario, y reserva el elegido.
-- **Mis citas** (`/mis-citas`): lista las citas del paciente y permite cancelarlas.
+- **Mis citas** (`/mis-citas`): lista las citas del paciente y permite reprogramarlas (otro turno libre
+  del mismo medico) o cancelarlas, siempre con al menos 4 horas de anticipacion; los casos especiales
+  los atiende recepcion.
+- **Comprobante** (`/citas/{id}`): comprobante digital de la cita, imprimible o guardable en PDF.
 
 ### Panel de recepcion
 
@@ -109,7 +113,8 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 
 Un medico no puede tener dos citas en el mismo horario. Se valida en `CitaService` y
 la tabla `cita` lo garantiza con la restriccion unica `(medico_id, fecha_hora)`.
-Cuando una cita se cancela, el turno vuelve a quedar disponible.
+Cuando una cita se cancela o se reprograma, el turno vuelve a quedar disponible.
+Los turnos duran 30 minutos y solo existen dentro de los bloques de atencion del medico.
 
 ## API REST
 
@@ -131,11 +136,12 @@ Cuando una cita se cancela, el turno vuelve a quedar disponible.
 | POST | /api/pacientes | Recepcion registra un paciente en ventanilla (409 si el DNI ya existe) |
 | GET | /api/citas?dni= | Citas de un paciente |
 | GET | /api/citas?fecha=AAAA-MM-DD | Agenda del dia |
-| GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha |
+| GET | /api/citas/{id} | Comprobante de una cita (el paciente solo las suyas) |
+| GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha (segun el horario del medico) |
 | POST | /api/citas | Reserva una cita (409 si el turno esta ocupado) |
-| PUT | /api/citas/{id}?fechaHora= | Reprograma una cita |
+| PUT | /api/citas/{id}?fechaHora= | Reprograma una cita (paciente: minimo 4 h de anticipacion) |
 | PUT | /api/citas/{id}/estado?valor= | Recepcion: CONFIRMADA o ATENDIDA |
-| DELETE | /api/citas/{id} | Cancela una cita |
+| DELETE | /api/citas/{id} | Cancela una cita (paciente: minimo 4 h de anticipacion) |
 | GET | /actuator/health | Estado del servicio |
 
 Salvo las rutas publicas, todas exigen la cabecera `Authorization: Bearer <token>`.

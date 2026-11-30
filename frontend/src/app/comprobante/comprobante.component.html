@@ -1,0 +1,41 @@
+<section class="tarjeta comprobante" *ngIf="cita">
+  <div class="comprobante-cabecera">
+    <div>
+      <h2>Comprobante de cita</h2>
+      <p class="ayuda">Clinica Vitalis - Sistema Web de Gestion de Citas Medicas</p>
+    </div>
+    <div class="codigo">
+      <span>Codigo</span>
+      <strong>{{ codigo }}</strong>
+    </div>
+  </div>
+
+  <dl class="detalle">
+    <dt>Paciente</dt>
+    <dd>{{ cita.pacienteNombre }} (DNI {{ cita.pacienteDni }})</dd>
+    <dt>Especialidad</dt>
+    <dd>{{ cita.especialidad }}</dd>
+    <dt>Medico</dt>
+    <dd>{{ cita.medicoNombre }}</dd>
+    <dt>Fecha</dt>
+    <dd>{{ fecha(cita.fechaHora) }}</dd>
+    <dt>Hora</dt>
+    <dd>{{ hora(cita.fechaHora) }} (turno de 30 minutos)</dd>
+    <dt>Motivo</dt>
+    <dd>{{ cita.motivo || '-' }}</dd>
+    <dt>Estado</dt>
+    <dd><span class="estado" [attr.data-estado]="cita.estado">{{ cita.estado }}</span></dd>
+  </dl>
+
+  <p class="ayuda">
+    Presentese 10 minutos antes de la hora con su DNI. Puede cancelar o reprogramar desde "Mis citas"
+    con al menos 4 horas de anticipacion; para casos especiales comuniquese con recepcion.
+    Emitido el {{ emitido | date:'dd/MM/yyyy HH:mm' }}.
+  </p>
+
+  <div class="acciones no-imprimir">
+    <button type="button" class="primario" (click)="imprimir()">Imprimir o guardar en PDF</button>
+    <a [routerLink]="volverA" class="enlace-boton">Volver</a>
+  </div>
+</section>
+<p class="error" *ngIf="error">{{ error }}</p>

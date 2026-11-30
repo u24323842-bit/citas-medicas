@@ -35,7 +35,7 @@
     </div>
   </form>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="exito" *ngIf="mensaje">{{ mensaje }} <a *ngIf="ultimaCitaId" [routerLink]="['/citas', ultimaCitaId]">Ver comprobante</a></p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <ng-container *ngIf="buscado">

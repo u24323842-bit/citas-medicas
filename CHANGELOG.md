@@ -16,12 +16,17 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
   tabla `horario_atencion`) y cuentas del personal (crear recepción/administración, activar, desactivar y
   restablecer contraseñas). La disponibilidad del portal ahora respeta los bloques de atención de cada
   médico en lugar del rango fijo 08:00-20:00, y la reserva muestra los días en que atiende el médico elegido.
+- **Reprogramación, cancelación y comprobante (CU-03/CU-04):** el paciente reprograma desde Mis citas
+  eligiendo otro turno libre del mismo médico; cancelar y reprogramar exigen al menos 4 horas de
+  anticipación (`ANTICIPACION_HORAS`, 409 en caso contrario), salvo para recepción, que atiende los
+  casos especiales; comprobante digital de la cita (`GET /api/citas/{id}` y pantalla `/citas/{id}`
+  imprimible), enlazado desde la reserva y desde Mis citas.
 - **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
   agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
   manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
   variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
   perfil `dev` con H2 en memoria y Maven Wrapper.
-- **Pruebas:** 19 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol y administración).
+- **Pruebas:** 21 pruebas automatizadas (reglas de negocio de `CitaService`, API con MockMvc, login, control de acceso por rol, administración y reprogramación).
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.
