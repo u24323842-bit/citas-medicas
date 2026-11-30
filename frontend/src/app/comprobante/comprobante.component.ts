@@ -47,7 +47,7 @@ export class ComprobanteComponent implements OnInit {
     return `${this.fecha(iso)} ${this.hora(iso)}`;
   }
 
-  /** Codigo de seis digitos, como en el comprobante impreso del sistema anterior. */
+  /** Código de seis dígitos, como en el comprobante impreso del sistema anterior. */
   get codigo(): string {
     return String(this.cita?.id ?? '').padStart(6, '0');
   }
