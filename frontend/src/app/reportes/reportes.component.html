@@ -44,7 +44,7 @@
             <tr *ngFor="let f of r.porEspecialidad">
               <td>
                 {{ f.nombre }}
-                <div class="barra"><div class="barra-valor" [style.width.%]="ancho(f, r.porEspecialidad)"></div></div>
+                <div class="grafico-barra"><div class="grafico-barra-valor" [style.width.%]="ancho(f, r.porEspecialidad)"></div></div>
               </td>
               <td>{{ f.total }}</td>
               <td>{{ f.atendidas }}</td>
@@ -81,7 +81,7 @@
           <tr *ngFor="let d of r.porDia">
             <td>
               {{ fecha(d.fecha) }}
-              <div class="barra"><div class="barra-valor" [style.width.%]="anchoDia(d.total)"></div></div>
+              <div class="grafico-barra"><div class="grafico-barra-valor" [style.width.%]="anchoDia(d.total)"></div></div>
             </td>
             <td>{{ d.total }}</td>
             <td>{{ d.canceladas }}</td>
