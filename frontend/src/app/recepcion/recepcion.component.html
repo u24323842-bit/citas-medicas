@@ -38,6 +38,10 @@
         <option value="CANCELADA">Cancelada</option>
       </select>
     </label>
+    <label>
+      Buscar
+      <input type="search" [(ngModel)]="filtro" name="filtro" (ngModelChange)="cambiarFiltro()" placeholder="Paciente, DNI, médico o motivo">
+    </label>
     <button type="submit">Actualizar</button>
   </form>
   <p class="ayuda" *ngIf="vista === 'semana'">Semana del {{ tituloDia(inicioSemana) }} al {{ tituloDia(finSemana) }}.</p>
@@ -50,7 +54,7 @@
   <ng-container *ngFor="let g of grupos">
     <h3 class="dia-agenda" *ngIf="vista === 'semana'">{{ g.titulo }} <small class="ayuda">{{ g.citas.length }} cita(s)</small></h3>
     <div class="tabla-scroll">
-      <table>
+      <table class="tabla-compacta">
         <thead>
           <tr>
             <th>Hora</th>
@@ -86,6 +90,8 @@
       </table>
     </div>
   </ng-container>
+  <app-paginador [total]="filtradas.length" [pagina]="pagina" [porPagina]="porPagina" (paginaChange)="cambiarPagina($event)" (porPaginaChange)="cambiarPorPagina($event)"></app-paginador>
 
   <p class="aviso" *ngIf="citas.length === 0 && !error">{{ vista === 'semana' ? 'No hay citas registradas en esa semana.' : 'No hay citas registradas para esa fecha.' }}</p>
+  <p class="aviso" *ngIf="citas.length > 0 && filtradas.length === 0">Ninguna cita coincide con la búsqueda.</p>
 </section>

@@ -7,35 +7,44 @@
 
   <app-reprogramar [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
 
-  <table *ngIf="citas.length > 0">
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Fecha y hora</th>
-        <th>Especialidad</th>
-        <th>Médico</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let cita of citas">
-        <td>{{ cita.id }}</td>
-        <td>{{ fecha(cita.fechaHora) }}</td>
-        <td>{{ cita.especialidad }}</td>
-        <td>{{ cita.medicoNombre }}</td>
-        <td><span class="estado" [attr.data-estado]="cita.estado">{{ cita.estado }}</span></td>
-        <td class="acciones-fila">
-          <a class="enlace-boton" [routerLink]="['/citas', cita.id]">Comprobante</a>
-          <ng-container *ngIf="puedeModificar(cita)">
-            <button type="button" (click)="iniciarReprogramacion(cita)">Reprogramar</button>
-            <button type="button" class="peligro" (click)="cancelar(cita)">Cancelar</button>
-          </ng-container>
-          <small class="ayuda" *ngIf="esVigente(cita) && !puedeModificar(cita)">Menos de 4 h: llame a recepción</small>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="pestanas" *ngIf="citas.length > 0">
+    <button type="button" [class.activa]="vista === 'proximas'" (click)="cambiarVista('proximas')">Próximas <span class="contador">{{ proximas }}</span></button>
+    <button type="button" [class.activa]="vista === 'todas'" (click)="cambiarVista('todas')">Historial <span class="contador">{{ citas.length }}</span></button>
+  </div>
 
-  <p class="aviso" *ngIf="citas.length === 0 && !error">No tiene citas registradas.</p>
+  <div class="tabla-scroll" *ngIf="filtradas.length > 0">
+    <table class="tabla-compacta">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Fecha y hora</th>
+          <th>Especialidad</th>
+          <th>Médico</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cita of visibles">
+          <td>{{ cita.id }}</td>
+          <td>{{ fecha(cita.fechaHora) }}</td>
+          <td>{{ cita.especialidad }}</td>
+          <td>{{ cita.medicoNombre }}</td>
+          <td><span class="estado" [attr.data-estado]="cita.estado">{{ cita.estado }}</span></td>
+          <td class="acciones-fila">
+            <a class="enlace-boton" [routerLink]="['/citas', cita.id]">Comprobante</a>
+            <ng-container *ngIf="puedeModificar(cita)">
+              <button type="button" (click)="iniciarReprogramacion(cita)">Reprogramar</button>
+              <button type="button" class="peligro" (click)="cancelar(cita)">Cancelar</button>
+            </ng-container>
+            <small class="ayuda" *ngIf="esVigente(cita) && !puedeModificar(cita)">Menos de 4 h: llame a recepción</small>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [total]="filtradas.length" [(pagina)]="pagina" [(porPagina)]="porPagina"></app-paginador>
+
+  <p class="aviso" *ngIf="citas.length === 0 && !error">No tiene citas registradas. <a routerLink="/reserva">Reserve su primera cita</a>.</p>
+  <p class="aviso" *ngIf="citas.length > 0 && filtradas.length === 0">No tiene citas próximas. Revise el historial o <a routerLink="/reserva">reserve una nueva</a>.</p>
 </section>

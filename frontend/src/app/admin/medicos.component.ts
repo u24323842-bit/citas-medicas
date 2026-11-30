@@ -27,6 +27,8 @@ export class MedicosComponent implements OnInit {
   medicos: Medico[] = [];
   especialidades: Especialidad[] = [];
   horarios = new Map<number, string>();
+  grupos: GrupoEspecialidad[] = [];
+  totalFiltrado = 0;
   filtro = '';
   especialidadFiltro = 0;
   editandoId: number | null = null;
@@ -48,7 +50,10 @@ export class MedicosComponent implements OnInit {
 
   cargar(): void {
     this.admin.medicos().subscribe({
-      next: (lista) => this.medicos = lista,
+      next: (lista) => {
+        this.medicos = lista;
+        this.recalcular();
+      },
       error: (e) => this.error = mensajeDeError(e)
     });
     this.admin.todosLosHorarios().subscribe({
@@ -63,8 +68,8 @@ export class MedicosComponent implements OnInit {
     });
   }
 
-  /** Médicos que pasan el buscador y el filtro de especialidad, agrupados por especialidad. */
-  get grupos(): GrupoEspecialidad[] {
+  /** Aplica buscador y filtro y agrupa por especialidad; solo se recalcula cuando cambian datos o filtros. */
+  recalcular(): void {
     const texto = this.filtro.trim().toLowerCase();
     const filtrados = this.medicos.filter((m) =>
       (!this.especialidadFiltro || m.especialidad.id === this.especialidadFiltro) &&
@@ -74,13 +79,10 @@ export class MedicosComponent implements OnInit {
     for (const m of filtrados) {
       porEspecialidad.set(m.especialidad.nombre, [...(porEspecialidad.get(m.especialidad.nombre) ?? []), m]);
     }
-    return [...porEspecialidad.entries()]
+    this.grupos = [...porEspecialidad.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([nombre, medicos]) => ({ nombre, medicos: medicos.sort((a, b) => a.apellidos.localeCompare(b.apellidos)) }));
-  }
-
-  get totalFiltrado(): number {
-    return this.grupos.reduce((n, g) => n + g.medicos.length, 0);
+    this.totalFiltrado = filtrados.length;
   }
 
   get resumen(): string {
@@ -99,6 +101,7 @@ export class MedicosComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtro = '';
     this.especialidadFiltro = 0;
+    this.recalcular();
   }
 
   nuevo(): void {
