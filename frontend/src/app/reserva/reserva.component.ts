@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { Especialidad, Medico } from '../models/catalogo';
 import { Sesion } from '../models/sesion';
@@ -17,7 +18,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-reserva',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './reserva.component.html'
 })
 export class ReservaComponent implements OnInit {
@@ -30,6 +31,7 @@ export class ReservaComponent implements OnInit {
   fecha = '';
   motivo = '';
   horarioMedico = '';
+  ultimaCitaId: number | null = null;
   fechaMinima = new Date().toISOString().substring(0, 10);
   horariosLibres: string[] = [];
   buscado = false;
@@ -108,6 +110,7 @@ export class ReservaComponent implements OnInit {
     }
     this.mensaje = '';
     this.error = '';
+    this.ultimaCitaId = null;
     this.cargando = true;
     this.citaService.reservar({
       pacienteId: this.sesion.pacienteId,
@@ -119,6 +122,7 @@ export class ReservaComponent implements OnInit {
         this.cargando = false;
         this.mensaje = `Cita reservada con ${cita.medicoNombre} (${cita.especialidad}) ` +
           `el ${this.formatear(cita.fechaHora)}. Codigo de cita: ${cita.id}.`;
+        this.ultimaCitaId = cita.id;
         this.cargarHorarios();
       },
       error: (e) => {

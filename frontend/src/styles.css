@@ -349,3 +349,77 @@ label small.ayuda {
   margin-top: 4px;
   font-weight: normal;
 }
+
+/* Reprogramacion y comprobante */
+.reprogramar {
+  margin: 12px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #cfe0e6;
+  border-radius: 8px;
+  background: #f4f9fb;
+}
+
+.reprogramar h3 {
+  margin-top: 0;
+}
+
+.comprobante {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.comprobante-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 2px solid var(--color-primario);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.codigo {
+  text-align: right;
+}
+
+.codigo span {
+  display: block;
+  font-size: 0.8rem;
+  color: #5b6b73;
+  text-transform: uppercase;
+}
+
+.codigo strong {
+  font-size: 1.6rem;
+  color: var(--color-primario-oscuro);
+}
+
+.detalle {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+}
+
+.detalle dt {
+  font-weight: 600;
+  color: #5b6b73;
+}
+
+.detalle dd {
+  margin: 0;
+}
+
+@media print {
+  .cabecera, .pie, .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .tarjeta {
+    box-shadow: none;
+    border: 1px solid #999;
+  }
+}

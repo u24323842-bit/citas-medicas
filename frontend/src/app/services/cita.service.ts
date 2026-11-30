@@ -32,6 +32,11 @@ export class CitaService {
     });
   }
 
+  /** Una cita por su codigo (comprobante). */
+  obtener(id: number): Observable<Cita> {
+    return this.http.get<Cita>(`${this.api}/${id}`);
+  }
+
   reservar(cita: NuevaCita): Observable<Cita> {
     return this.http.post<Cita>(this.api, cita);
   }

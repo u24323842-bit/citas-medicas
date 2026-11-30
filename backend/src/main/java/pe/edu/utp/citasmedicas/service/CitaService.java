@@ -1,5 +1,6 @@
 package pe.edu.utp.citasmedicas.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.utp.citasmedicas.dto.CitaRequest;
@@ -36,6 +37,9 @@ public class CitaService {
 
     private static final int MINUTOS_POR_CITA = 30;
 
+    /** Horas minimas de anticipacion con las que el paciente puede cancelar o reprogramar (CU-04). */
+    private final long anticipacionHoras;
+
     private final CitaRepository citaRepository;
     private final PacienteRepository pacienteRepository;
     private final MedicoRepository medicoRepository;
@@ -44,7 +48,9 @@ public class CitaService {
     public CitaService(CitaRepository citaRepository,
                        PacienteRepository pacienteRepository,
                        MedicoRepository medicoRepository,
-                       HorarioAtencionRepository horarioRepository) {
+                       HorarioAtencionRepository horarioRepository,
+                       @Value("${app.citas.anticipacion-horas:4}") long anticipacionHoras) {
+        this.anticipacionHoras = anticipacionHoras;
         this.citaRepository = citaRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
@@ -123,10 +129,22 @@ public class CitaService {
         return libres;
     }
 
+    /** Reprogramacion desde recepcion: sin exigir anticipacion. */
     public CitaResponse reprogramar(Long id, LocalDateTime nuevaFechaHora) {
+        return reprogramar(id, nuevaFechaHora, false);
+    }
+
+    /**
+     * Reprograma la cita a otro turno libre del mismo medico. Si la pide el
+     * paciente (exigirAnticipacion), debe faltar al menos app.citas.anticipacion-horas.
+     */
+    public CitaResponse reprogramar(Long id, LocalDateTime nuevaFechaHora, boolean exigirAnticipacion) {
         Cita cita = buscar(id);
         if (cita.getEstado() == EstadoCita.CANCELADA || cita.getEstado() == EstadoCita.ATENDIDA) {
             throw new IllegalStateException("Solo se reprograman citas reservadas o confirmadas.");
+        }
+        if (exigirAnticipacion) {
+            validarAnticipacion(cita, "reprogramar");
         }
         if (nuevaFechaHora.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("El nuevo horario ya paso.");
@@ -143,10 +161,22 @@ public class CitaService {
         return CitaResponse.de(citaRepository.save(cita));
     }
 
+    /** Cancelacion desde recepcion: sin exigir anticipacion. */
     public void cancelar(Long id) {
+        cancelar(id, false);
+    }
+
+    /** Cancela la cita; si la pide el paciente (exigirAnticipacion), aplica la regla de anticipacion. */
+    public void cancelar(Long id, boolean exigirAnticipacion) {
         Cita cita = buscar(id);
         if (cita.getEstado() == EstadoCita.ATENDIDA) {
             throw new IllegalStateException("Una cita atendida no se puede cancelar.");
+        }
+        if (cita.getEstado() == EstadoCita.CANCELADA) {
+            throw new IllegalStateException("La cita ya esta cancelada.");
+        }
+        if (exigirAnticipacion) {
+            validarAnticipacion(cita, "cancelar");
         }
         cita.setEstado(EstadoCita.CANCELADA);
         citaRepository.save(cita);
@@ -189,6 +219,18 @@ public class CitaService {
     @Transactional(readOnly = true)
     public List<CitaResponse> listar() {
         return citaRepository.findAll().stream().map(CitaResponse::de).toList();
+    }
+
+    public long getAnticipacionHoras() {
+        return anticipacionHoras;
+    }
+
+    /** CU-04: el paciente solo cancela o reprograma con la anticipacion minima; recepcion atiende los casos especiales. */
+    private void validarAnticipacion(Cita cita, String accion) {
+        if (cita.getFechaHora().isBefore(LocalDateTime.now().plusHours(anticipacionHoras))) {
+            throw new IllegalStateException("Solo puede " + accion + " con al menos " + anticipacionHoras
+                    + " horas de anticipacion. Para casos especiales comuniquese con recepcion.");
+        }
     }
 
     private Cita buscar(Long id) {
