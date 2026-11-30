@@ -43,3 +43,74 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Compilar en modo produccion
         run: npm run build
+
+  contenedores:
+    name: Contenedores - construir imagenes y probar el sistema completo
+    runs-on: ubuntu-latest
+    needs: [ backend, frontend ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir las imagenes (API y portal)
+        run: |
+          cp .env.example .env
+          docker compose build
+      - name: Levantar PostgreSQL, API y portal
+        run: docker compose up -d
+      - name: Esperar a que la API responda a traves del portal
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8081/actuator/health | grep -q '"UP"'; then
+              echo "API en linea tras $((i*3)) s"; exit 0
+            fi
+            sleep 3
+          done
+          echo "La API no respondio"; docker compose logs api; exit 1
+      - name: Prueba de humo (catalogo, login y agenda sobre PostgreSQL)
+        run: |
+          set -e
+          curl -fsS http://localhost:8081/api/especialidades | grep -q 'Pediatria'
+          TOKEN=$(curl -fsS -X POST http://localhost:8081/api/auth/login -H 'Content-Type: application/json' \
+                  -d '{"usuario":"recepcion","clave":"recepcion123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+          test -n "$TOKEN"
+          curl -fsS "http://localhost:8081/api/citas?fecha=$(date -I)" -H "Authorization: Bearer $TOKEN" | grep -q '^\['
+          curl -fsS http://localhost:8081/ | grep -q '<app-root>'
+          echo "Sistema completo en contenedores: OK"
+      - name: Registros de los contenedores (si algo fallo)
+        if: failure()
+        run: docker compose logs
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
+
+  publicar:
+    name: Publicar imagenes en GitHub Container Registry
+    runs-on: ubuntu-latest
+    needs: [ contenedores ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Iniciar sesion en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar la imagen de la API
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}-api:latest
+            ghcr.io/${{ github.repository }}-api:${{ github.sha }}
+      - name: Publicar la imagen del portal
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}-web:latest
+            ghcr.io/${{ github.repository }}-web:${{ github.sha }}

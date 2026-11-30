@@ -48,7 +48,12 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
   panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
   entornos de desarrollo y producción.
-- **CI:** el flujo de GitHub Actions ahora compila y prueba el backend y compila el frontend.
+- **Contenedores:** `backend/Dockerfile` (Maven -> JRE 17 Alpine, usuario sin privilegios, healthcheck),
+  `frontend/Dockerfile` (Node -> nginx con reenvío de `/api` a la API) y `docker-compose.yml` con
+  PostgreSQL 16, volumen de datos y `.env.example`. El portal consume la API en el mismo origen (`/api`).
+- **CI:** el flujo de GitHub Actions compila y prueba el backend, compila el frontend, construye las
+  imágenes, levanta el sistema completo con Docker Compose sobre PostgreSQL y ejecuta una prueba de humo;
+  en `main` publica las imágenes en GitHub Container Registry.
 
 ### Cambiado (Changed)
 - Base de datos: de MySQL a PostgreSQL (misma estructura; `docs/bd/schema.sql` actualizado).
