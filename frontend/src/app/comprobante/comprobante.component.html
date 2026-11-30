@@ -33,6 +33,13 @@
     Emitido el {{ emitido | date:'dd/MM/yyyy HH:mm' }}.
   </p>
 
+  <div class="no-imprimir" *ngIf="notificaciones.length > 0">
+    <h3>Correos enviados</h3>
+    <ul class="lista-correos">
+      <li *ngFor="let n of notificaciones">{{ fechaHora(n.creadaEn) }} - {{ n.asunto }} ({{ n.destinatario }}, {{ n.estado.toLowerCase() }})</li>
+    </ul>
+  </div>
+
   <div class="acciones no-imprimir">
     <button type="button" class="primario" (click)="imprimir()">Imprimir o guardar en PDF</button>
     <a [routerLink]="volverA" class="enlace-boton">Volver</a>

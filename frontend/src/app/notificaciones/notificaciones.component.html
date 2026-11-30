@@ -1,0 +1,61 @@
+<section class="tarjeta">
+  <h2>Notificaciones</h2>
+  <p class="ayuda">
+    Correos que el sistema emite al reservar, reprogramar y cancelar, y el recordatorio automatico 24 horas antes de cada cita (se revisa cada 15 minutos).
+    <ng-container *ngIf="servidorDeCorreo === true">Servidor de correo configurado: los correos se envian.</ng-container>
+    <ng-container *ngIf="servidorDeCorreo === false">Sin servidor de correo configurado: los correos quedan registrados pero no se envian.</ng-container>
+  </p>
+
+  <form class="fila" (ngSubmit)="cargar()">
+    <label>
+      Desde
+      <input type="date" [(ngModel)]="desde" name="desde">
+    </label>
+    <label>
+      Hasta
+      <input type="date" [(ngModel)]="hasta" name="hasta">
+    </label>
+    <button type="submit">Filtrar</button>
+    <button type="button" class="primario" (click)="ejecutarRecordatorios()">Emitir recordatorios ahora</button>
+  </form>
+
+  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="reprogramar" *ngIf="abierta as n">
+    <h3>{{ n.asunto }}</h3>
+    <p class="ayuda">Para: {{ n.destinatario }} · {{ fecha(n.creadaEn) }} · Cita <a [routerLink]="['/citas', n.citaId]">{{ n.citaId }}</a></p>
+    <pre class="correo">{{ n.cuerpo }}</pre>
+    <p class="error" *ngIf="n.error">Error de envio: {{ n.error }}</p>
+    <button type="button" (click)="abierta = null">Cerrar</button>
+  </div>
+
+  <div class="tabla-scroll" *ngIf="lista.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Tipo</th>
+          <th>Paciente</th>
+          <th>Destinatario</th>
+          <th>Asunto</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let n of lista">
+          <td>{{ fecha(n.creadaEn) }}</td>
+          <td>{{ nombreTipo(n.tipo) }}</td>
+          <td>{{ n.pacienteNombre }}</td>
+          <td>{{ n.destinatario }}</td>
+          <td>{{ n.asunto }}</td>
+          <td><span class="estado" [attr.data-estado]="estadoVisual(n.estado)">{{ n.estado }}</span></td>
+          <td class="acciones-fila"><button type="button" (click)="abierta = n">Ver</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="aviso" *ngIf="lista.length === 0 && !error">No hay notificaciones registradas.</p>
+</section>

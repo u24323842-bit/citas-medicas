@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Cita } from '../models/cita';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
+import { Notificacion, NotificacionService } from '../services/notificacion.service';
 import { mensajeDeError } from '../services/errores';
 
 /**
@@ -21,12 +22,14 @@ import { mensajeDeError } from '../services/errores';
 export class ComprobanteComponent implements OnInit {
 
   cita: Cita | null = null;
+  notificaciones: Notificacion[] = [];
   error = '';
   emitido = new Date();
 
   constructor(private ruta: ActivatedRoute,
               private citaService: CitaService,
-              private sesion: SesionService) {}
+              private sesion: SesionService,
+              private notificacionService: NotificacionService) {}
 
   ngOnInit(): void {
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
@@ -34,6 +37,14 @@ export class ComprobanteComponent implements OnInit {
       next: (cita) => this.cita = cita,
       error: (e) => this.error = mensajeDeError(e)
     });
+    this.notificacionService.deLaCita(id).subscribe({
+      next: (lista) => this.notificaciones = lista,
+      error: () => this.notificaciones = []
+    });
+  }
+
+  fechaHora(iso: string): string {
+    return `${this.fecha(iso)} ${this.hora(iso)}`;
   }
 
   /** Codigo de seis digitos, como en el comprobante impreso del sistema anterior. */
