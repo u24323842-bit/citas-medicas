@@ -12,11 +12,20 @@ import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 import { ReprogramarComponent } from '../compartido/reprogramar.component';
 
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+
+/** Citas de un mismo dia, para la vista semanal. */
+interface GrupoDia {
+  fecha: string;
+  titulo: string;
+  citas: Cita[];
+}
+
 /**
- * Agenda del dia (CU-05). Recepcion y administracion ven toda la clinica,
- * filtran por medico y estado, confirman la llegada, marcan la atencion,
- * reprograman y cancelan sin restriccion de anticipacion. El medico ve
- * solo su propia agenda.
+ * Agenda (CU-05). Recepcion y administracion ven toda la clinica, filtran
+ * por medico y estado, confirman la llegada, marcan la atencion, reprograman
+ * y cancelan sin restriccion de anticipacion. El medico ve solo su propia
+ * agenda, del dia o de la semana, y marca sus citas como atendidas.
  */
 @Component({
   selector: 'app-recepcion',
@@ -28,10 +37,12 @@ export class RecepcionComponent implements OnInit {
 
   sesion: Sesion | null = null;
   fecha = new Date().toISOString().substring(0, 10);
+  vista: 'dia' | 'semana' = 'dia';
   medicoId = 0;
   estado: EstadoCita | '' = '';
   medicos: Medico[] = [];
   citas: Cita[] = [];
+  grupos: GrupoDia[] = [];
   mensaje = '';
   error = '';
   reprogramando: Cita | null = null;
@@ -57,12 +68,57 @@ export class RecepcionComponent implements OnInit {
     return this.sesion?.rol === 'MEDICO';
   }
 
+  /** Lunes de la semana de la fecha elegida (la semana va de lunes a domingo). */
+  get inicioSemana(): string {
+    const d = new Date(this.fecha + 'T00:00:00');
+    const retroceso = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - retroceso);
+    return this.iso(d);
+  }
+
+  get finSemana(): string {
+    const d = new Date(this.inicioSemana + 'T00:00:00');
+    d.setDate(d.getDate() + 6);
+    return this.iso(d);
+  }
+
   cargar(): void {
     this.error = '';
-    this.citaService.agendaDelDia(this.fecha, this.medicoId || undefined, this.estado || undefined).subscribe({
-      next: (citas) => this.citas = citas,
+    const desde = this.vista === 'semana' ? this.inicioSemana : this.fecha;
+    const hasta = this.vista === 'semana' ? this.finSemana : undefined;
+    this.citaService.agenda(desde, hasta, this.medicoId || undefined, this.estado || undefined).subscribe({
+      next: (citas) => {
+        this.citas = citas;
+        this.agrupar();
+      },
       error: (e) => this.error = mensajeDeError(e)
     });
+  }
+
+  cambiarVista(vista: 'dia' | 'semana'): void {
+    this.vista = vista;
+    this.cargar();
+  }
+
+  moverSemana(semanas: number): void {
+    const d = new Date(this.fecha + 'T00:00:00');
+    d.setDate(d.getDate() + 7 * semanas);
+    this.fecha = this.iso(d);
+    this.cargar();
+  }
+
+  private agrupar(): void {
+    const porDia = new Map<string, Cita[]>();
+    for (const c of this.citas) {
+      const dia = c.fechaHora.substring(0, 10);
+      porDia.set(dia, [...(porDia.get(dia) ?? []), c]);
+    }
+    this.grupos = [...porDia.entries()].map(([fecha, citas]) => ({ fecha, titulo: this.tituloDia(fecha), citas }));
+  }
+
+  tituloDia(iso: string): string {
+    const d = new Date(iso + 'T00:00:00');
+    return `${DIAS_CORTOS[d.getDay()]} ${iso.substring(8, 10)}/${iso.substring(5, 7)}`;
   }
 
   cambiarEstado(cita: Cita, valor: EstadoCita): void {
@@ -115,5 +171,11 @@ export class RecepcionComponent implements OnInit {
   get resumen(): string {
     const activas = this.citas.filter((c) => c.estado !== 'CANCELADA').length;
     return `${activas} cita(s) programada(s), ${this.citas.length - activas} cancelada(s)`;
+  }
+
+  private iso(d: Date): string {
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${dia}`;
   }
 }

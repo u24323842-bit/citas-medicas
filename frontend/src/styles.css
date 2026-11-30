@@ -423,3 +423,32 @@ label small.ayuda {
     border: 1px solid #999;
   }
 }
+
+/* Agenda: vista semanal y tablas anchas */
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+.dia-agenda {
+  margin: 18px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d5e2e8;
+}
+
+.segmento {
+  display: inline-flex;
+  border: 1px solid var(--color-primario);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmento button {
+  border: none;
+  border-radius: 0;
+  padding: 8px 14px;
+}
+
+.segmento button.activo {
+  background: var(--color-primario);
+  color: #fff;
+}

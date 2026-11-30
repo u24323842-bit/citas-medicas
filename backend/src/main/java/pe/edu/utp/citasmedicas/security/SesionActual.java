@@ -21,6 +21,11 @@ public class SesionActual {
         return a != null && a.getPrincipal() instanceof UsuarioAutenticado u ? u : null;
     }
 
+    public boolean esMedico() {
+        UsuarioAutenticado u = actual();
+        return u != null && u.rol() == Rol.MEDICO;
+    }
+
     public boolean esPaciente() {
         UsuarioAutenticado u = actual();
         return u != null && u.rol() == Rol.PACIENTE;
