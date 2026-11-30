@@ -206,9 +206,18 @@ public class CitaService {
 
     @Transactional(readOnly = true)
     public List<CitaResponse> agendaDelDia(LocalDate fecha) {
+        return agendaDelDia(fecha, null, null);
+    }
+
+    /** Agenda del dia con filtros opcionales por medico y estado (panel de recepcion y agenda del medico). */
+    @Transactional(readOnly = true)
+    public List<CitaResponse> agendaDelDia(LocalDate fecha, Long medicoId, EstadoCita estado) {
         return citaRepository.findByFechaHoraBetweenOrderByFechaHora(
                         fecha.atStartOfDay(), fecha.atTime(LocalTime.MAX))
-                .stream().map(CitaResponse::de).toList();
+                .stream()
+                .filter(c -> medicoId == null || c.getMedico().getId().equals(medicoId))
+                .filter(c -> estado == null || c.getEstado() == estado)
+                .map(CitaResponse::de).toList();
     }
 
     @Transactional(readOnly = true)

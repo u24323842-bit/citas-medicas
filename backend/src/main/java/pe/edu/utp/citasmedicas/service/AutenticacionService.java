@@ -48,12 +48,16 @@ public class AutenticacionService {
         return sesion(u);
     }
 
+    /**
+     * Crea la cuenta del paciente. Si recepcion ya registro su ficha en
+     * ventanilla (sin cuenta), la cuenta se enlaza a esa ficha y se
+     * actualizan sus datos de contacto.
+     */
     public SesionResponse registrarPaciente(RegistroRequest datos) {
-        if (pacienteRepository.findByDni(datos.getDni()).isPresent()
-                || usuarioRepository.findByUsuario(datos.getDni()).isPresent()) {
-            throw new IllegalStateException("El DNI " + datos.getDni() + " ya esta registrado. Inicie sesion.");
+        if (usuarioRepository.findByUsuario(datos.getDni()).isPresent()) {
+            throw new IllegalStateException("El DNI " + datos.getDni() + " ya tiene una cuenta. Inicie sesion.");
         }
-        Paciente p = new Paciente();
+        Paciente p = pacienteRepository.findByDni(datos.getDni()).orElseGet(Paciente::new);
         p.setDni(datos.getDni());
         p.setNombres(datos.getNombres().trim());
         p.setApellidos(datos.getApellidos().trim());

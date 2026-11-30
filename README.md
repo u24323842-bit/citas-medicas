@@ -51,7 +51,7 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (21 pruebas sobre H2):
+Pruebas automatizadas del backend (22 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -94,10 +94,13 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
   los atiende recepcion.
 - **Comprobante** (`/citas/{id}`): comprobante digital de la cita, imprimible o guardable en PDF.
 
-### Panel de recepcion
+### Panel de recepcion (roles RECEPCIONISTA y ADMIN)
 
-- **Agenda del dia** (`/recepcion`): citas de toda la clinica por fecha; recepcion confirma
-  la llegada del paciente y marca la cita como atendida.
+- **Agenda del dia** (`/recepcion`): citas de toda la clinica por fecha, filtrables por medico y
+  estado; recepcion confirma la llegada del paciente, marca la cita como atendida, la reprograma o
+  la cancela (sin la restriccion de 4 horas) y abre el comprobante.
+- **Ventanilla** (`/recepcion/ventanilla`): busca al paciente por DNI, registra su ficha si es nuevo
+  y reserva la cita a su nombre. Ese paciente puede crear luego su cuenta sobre la misma ficha.
 
 ### Administracion (rol ADMIN)
 
@@ -135,7 +138,7 @@ Los turnos duran 30 minutos y solo existen dentro de los bloques de atencion del
 | GET | /api/pacientes/{dni} | Busca un paciente por DNI (404 si no existe) |
 | POST | /api/pacientes | Recepcion registra un paciente en ventanilla (409 si el DNI ya existe) |
 | GET | /api/citas?dni= | Citas de un paciente |
-| GET | /api/citas?fecha=AAAA-MM-DD | Agenda del dia |
+| GET | /api/citas?fecha=AAAA-MM-DD&medicoId=&estado= | Agenda del dia, filtrable por medico y estado (personal) |
 | GET | /api/citas/{id} | Comprobante de una cita (el paciente solo las suyas) |
 | GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha (segun el horario del medico) |
 | POST | /api/citas | Reserva una cita (409 si el turno esta ocupado) |
