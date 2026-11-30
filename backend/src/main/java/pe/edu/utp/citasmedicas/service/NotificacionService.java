@@ -39,22 +39,26 @@ public class NotificacionService {
     private final NotificacionRepository notificaciones;
     private final CitaRepository citas;
     private final ObjectProvider<JavaMailSender> correo;
+    private final String servidorSmtp;
     private final String remitente;
     private final long horasAntes;
 
     public NotificacionService(NotificacionRepository notificaciones, CitaRepository citas,
                                ObjectProvider<JavaMailSender> correo,
+                               @Value("${spring.mail.host:}") String servidorSmtp,
                                @Value("${app.correo.remitente}") String remitente,
                                @Value("${app.recordatorios.horas-antes:24}") long horasAntes) {
         this.notificaciones = notificaciones;
         this.citas = citas;
         this.correo = correo;
+        this.servidorSmtp = servidorSmtp == null ? "" : servidorSmtp.trim();
         this.remitente = remitente;
         this.horasAntes = horasAntes;
     }
 
+    /** Hay servidor de correo solo si SPRING_MAIL_HOST tiene valor (una variable vacia cuenta como ausente). */
     public boolean hayServidorDeCorreo() {
-        return correo.getIfAvailable() != null;
+        return !servidorSmtp.isEmpty() && correo.getIfAvailable() != null;
     }
 
     public Notificacion confirmacion(Cita cita) {
@@ -127,7 +131,7 @@ public class NotificacionService {
         n.setAsunto(asunto);
         n.setCuerpo("Estimado(a) " + cita.getPaciente().getNombres() + " " + cita.getPaciente().getApellidos() + ":\n\n"
                 + cuerpo + "\n\nClinica Vitalis");
-        JavaMailSender enviador = correo.getIfAvailable();
+        JavaMailSender enviador = hayServidorDeCorreo() ? correo.getIfAvailable() : null;
         if (enviador == null) {
             n.setEstado(Notificacion.Estado.REGISTRADA);
             log.info("Correo registrado (sin servidor SMTP) para {}: {}", n.getDestinatario(), asunto);
