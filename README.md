@@ -51,7 +51,7 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
 
-Pruebas automatizadas del backend (25 pruebas sobre H2):
+Pruebas automatizadas del backend (26 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -114,6 +114,11 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 - **Notificaciones** (`/notificaciones`, recepcion y administracion): registro de correos, detalle de cada
   uno y boton para emitir los recordatorios a mano. El comprobante muestra los correos de su cita.
 
+### Reportes (roles RECEPCIONISTA y ADMIN)
+
+- **Reportes** (`/reportes`): citas del periodo por estado, especialidad, medico y dia; tasa de
+  cancelacion, tasa de atencion y pacientes nuevos; descarga del detalle en CSV.
+
 ### Agenda del medico (rol MEDICO)
 
 - **Mi agenda** (`/recepcion`): sus citas del dia o de la semana, con el motivo de consulta;
@@ -165,6 +170,8 @@ Los turnos duran 30 minutos y solo existen dentro de los bloques de atencion del
 | GET | /api/notificaciones?desde=&hasta= | Registro de correos emitidos (personal) |
 | GET | /api/notificaciones/cita/{id} | Correos de una cita (el paciente solo de las suyas) |
 | POST | /api/notificaciones/recordatorios | Emite ahora los recordatorios pendientes (personal) |
+| GET | /api/reportes?desde=&hasta= | Resumen del periodo: por estado, especialidad, medico y dia (personal) |
+| GET | /api/reportes/citas.csv?desde=&hasta= | Detalle de las citas del periodo en CSV (personal) |
 | GET | /actuator/health | Estado del servicio |
 
 Salvo las rutas publicas, todas exigen la cabecera `Authorization: Bearer <token>`.
