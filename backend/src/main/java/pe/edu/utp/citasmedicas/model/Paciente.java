@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
+import java.time.LocalDateTime;
+
 /**
  * Paciente registrado en el sistema. Es quien reserva la cita
  * desde el portal de autoservicio.
@@ -37,6 +39,17 @@ public class Paciente {
     @Email(message = "El correo no es valido.")
     @Column(nullable = false, length = 120)
     private String correo;
+
+    /** Fecha de registro en el sistema (para el reporte de pacientes nuevos). */
+    @Column(name = "registrado_en")
+    private LocalDateTime registradoEn;
+
+    @PrePersist
+    void alRegistrar() {
+        if (registradoEn == null) {
+            registradoEn = LocalDateTime.now();
+        }
+    }
 
     public Long getId() {
         return id;
@@ -84,5 +97,13 @@ public class Paciente {
 
     public void setCorreo(String correo) {
         this.correo = correo;
+    }
+
+    public LocalDateTime getRegistradoEn() {
+        return registradoEn;
+    }
+
+    public void setRegistradoEn(LocalDateTime registradoEn) {
+        this.registradoEn = registradoEn;
     }
 }

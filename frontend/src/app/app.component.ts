@@ -25,6 +25,7 @@ import { SesionService } from './services/sesion.service';
             <a routerLink="/recepcion" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Agenda del dia</a>
             <a routerLink="/recepcion/ventanilla" routerLinkActive="activo">Ventanilla</a>
             <a routerLink="/notificaciones" routerLinkActive="activo">Notificaciones</a>
+            <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
           </ng-container>
           <ng-container *ngIf="s.rol === 'ADMIN'">
             <a routerLink="/admin/especialidades" routerLinkActive="activo">Especialidades</a>

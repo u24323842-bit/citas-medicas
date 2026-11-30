@@ -8,6 +8,7 @@ import { MisCitasComponent } from './mis-citas/mis-citas.component';
 import { RecepcionComponent } from './recepcion/recepcion.component';
 import { VentanillaComponent } from './recepcion/ventanilla.component';
 import { NotificacionesComponent } from './notificaciones/notificaciones.component';
+import { ReportesComponent } from './reportes/reportes.component';
 import { ComprobanteComponent } from './comprobante/comprobante.component';
 import { EspecialidadesComponent } from './admin/especialidades.component';
 import { MedicosComponent } from './admin/medicos.component';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'recepcion', component: RecepcionComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
   { path: 'recepcion/ventanilla', component: VentanillaComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
   { path: 'notificaciones', component: NotificacionesComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
+  { path: 'reportes', component: ReportesComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
   { path: 'admin/especialidades', component: EspecialidadesComponent, canActivate: [conRol('ADMIN')] },
   { path: 'admin/medicos', component: MedicosComponent, canActivate: [conRol('ADMIN')] },
   { path: 'admin/medicos/:id/horarios', component: HorariosComponent, canActivate: [conRol('ADMIN')] },

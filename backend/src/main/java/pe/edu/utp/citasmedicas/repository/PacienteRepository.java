@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface PacienteRepository extends JpaRepository<Paciente, Long> {
 
     Optional<Paciente> findByDni(String dni);
+
+    long countByRegistradoEnBetween(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
 }
