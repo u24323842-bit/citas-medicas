@@ -273,3 +273,33 @@ th {
     overflow-x: auto;
   }
 }
+
+/* Inicio de sesion y registro */
+.tarjeta.angosta {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.rol {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.enlace-boton {
+  display: inline-block;
+  padding: 10px 16px;
+  color: var(--color-primario);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.enlace-boton:hover {
+  text-decoration: underline;
+}

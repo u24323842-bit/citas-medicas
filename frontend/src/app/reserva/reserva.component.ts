@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 
-import { Especialidad, Medico, Paciente } from '../models/catalogo';
+import { Especialidad, Medico } from '../models/catalogo';
+import { Sesion } from '../models/sesion';
 import { CatalogoService } from '../services/catalogo.service';
 import { CitaService } from '../services/cita.service';
-import { PacienteService } from '../services/paciente.service';
+import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 
 /**
  * Portal del paciente: consulta la disponibilidad real de cada medico
- * y reserva la cita sin pasar por recepcion.
+ * y reserva la cita sin pasar por recepcion. Requiere sesion de paciente.
  */
 @Component({
   selector: 'app-reserva',
@@ -21,7 +21,7 @@ import { mensajeDeError } from '../services/errores';
 })
 export class ReservaComponent implements OnInit {
 
-  paciente: Paciente | null = null;
+  sesion: Sesion | null = null;
   especialidades: Especialidad[] = [];
   medicos: Medico[] = [];
   especialidadId = 0;
@@ -37,15 +37,10 @@ export class ReservaComponent implements OnInit {
 
   constructor(private catalogo: CatalogoService,
               private citaService: CitaService,
-              private pacienteService: PacienteService,
-              private router: Router) {}
+              private sesionService: SesionService) {}
 
   ngOnInit(): void {
-    this.paciente = this.pacienteService.actual();
-    if (!this.paciente) {
-      this.router.navigate(['/paciente']);
-      return;
-    }
+    this.sesion = this.sesionService.actual();
     this.catalogo.especialidades().subscribe({
       next: (lista) => this.especialidades = lista,
       error: (e) => this.error = mensajeDeError(e)
@@ -92,14 +87,14 @@ export class ReservaComponent implements OnInit {
   }
 
   reservar(horario: string): void {
-    if (!this.paciente?.id) {
+    if (!this.sesion?.pacienteId) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.cargando = true;
     this.citaService.reservar({
-      pacienteId: this.paciente.id,
+      pacienteId: this.sesion.pacienteId,
       medicoId: this.medicoId,
       fechaHora: horario,
       motivo: this.motivo || undefined

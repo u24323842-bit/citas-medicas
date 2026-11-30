@@ -1,16 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
 
 import { Cita } from '../models/cita';
-import { Paciente } from '../models/catalogo';
+import { Sesion } from '../models/sesion';
 import { CitaService } from '../services/cita.service';
-import { PacienteService } from '../services/paciente.service';
+import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
 
 /**
  * Modulo "Mis citas": el paciente consulta y cancela sus citas
- * sin necesidad de llamar a recepcion.
+ * sin necesidad de llamar a recepcion. Requiere sesion de paciente.
  */
 @Component({
   selector: 'app-mis-citas',
@@ -20,29 +19,23 @@ import { mensajeDeError } from '../services/errores';
 })
 export class MisCitasComponent implements OnInit {
 
-  paciente: Paciente | null = null;
+  sesion: Sesion | null = null;
   citas: Cita[] = [];
   mensaje = '';
   error = '';
 
-  constructor(private citaService: CitaService,
-              private pacienteService: PacienteService,
-              private router: Router) {}
+  constructor(private citaService: CitaService, private sesionService: SesionService) {}
 
   ngOnInit(): void {
-    this.paciente = this.pacienteService.actual();
-    if (!this.paciente) {
-      this.router.navigate(['/paciente']);
-      return;
-    }
+    this.sesion = this.sesionService.actual();
     this.cargar();
   }
 
   cargar(): void {
-    if (!this.paciente) {
+    if (!this.sesion?.dni) {
       return;
     }
-    this.citaService.delPaciente(this.paciente.dni).subscribe({
+    this.citaService.delPaciente(this.sesion.dni).subscribe({
       next: (citas) => this.citas = citas,
       error: (e) => this.error = mensajeDeError(e)
     });
