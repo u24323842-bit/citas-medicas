@@ -2,6 +2,35 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
+## [v1.1.0] - en desarrollo (Proyecto Final)
+
+### Añadido (Added)
+- **Backend:** catálogo de especialidades (`/api/especialidades`), búsqueda y registro de pacientes por DNI,
+  agenda del día y cambio de estado desde recepción (`PUT /api/citas/{id}/estado`), DTOs `CitaRequest`/`CitaResponse`,
+  manejo centralizado de errores (`ManejadorErrores`, respuestas JSON con `mensaje`), CORS configurable por
+  variable de entorno, endpoint de salud (`/actuator/health`), datos iniciales idempotentes (`data.sql`),
+  perfil `dev` con H2 en memoria y Maven Wrapper.
+- **Pruebas:** 11 pruebas automatizadas (reglas de negocio de `CitaService` y API con MockMvc).
+- **Frontend:** identificación y registro del paciente, selección de médico por especialidad desde la API,
+  panel de recepción con confirmación y atención de citas, mensajes de error de la API en pantalla,
+  entornos de desarrollo y producción.
+- **CI:** el flujo de GitHub Actions ahora compila y prueba el backend y compila el frontend.
+
+### Cambiado (Changed)
+- Base de datos: de MySQL a PostgreSQL (misma estructura; `docs/bd/schema.sql` actualizado).
+- La conexión a la base y los orígenes CORS se leen de variables de entorno.
+
+### Corregido (Fixed)
+- El portal enviaba la cita con ids planos y el backend esperaba objetos anidados: la reserva fallaba.
+- La disponibilidad recibía solo la fecha y el backend exigía fecha y hora.
+- `MedicoController` llamaba a un método inexistente del repositorio (no compilaba).
+- El selector de médicos quedaba vacío y el paciente estaba fijo en el id 1.
+- Faltaba el polyfill de Zone.js en `angular.json`: la aplicación no arrancaba en el navegador.
+- Un turno cancelado quedaba bloqueado para siempre por la restricción única; ahora se reutiliza.
+
+### Eliminado (Removed)
+- Configuración de correo sin implementación y el mensaje de "correo de confirmación" que no se enviaba.
+
 ## [v1.0.0] - 2026-10-17
 
 ### Añadido (Added)

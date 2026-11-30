@@ -1,12 +1,16 @@
 package pe.edu.utp.citasmedicas.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.utp.citasmedicas.model.Cita;
+import pe.edu.utp.citasmedicas.dto.CitaRequest;
+import pe.edu.utp.citasmedicas.dto.CitaResponse;
+import pe.edu.utp.citasmedicas.model.EstadoCita;
 import pe.edu.utp.citasmedicas.service.CitaService;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,7 +20,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/citas")
-@CrossOrigin(origins = "http://localhost:4200")
 public class CitaController {
 
     private final CitaService citaService;
@@ -25,27 +28,45 @@ public class CitaController {
         this.citaService = citaService;
     }
 
+    /**
+     * Lista citas. Con ?dni= devuelve las del paciente; con ?fecha= la agenda
+     * del dia (panel de recepcion); sin parametros, todas.
+     */
     @GetMapping
-    public List<Cita> listar() {
+    public List<CitaResponse> listar(
+            @RequestParam(required = false) String dni,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+        if (dni != null) {
+            return citaService.citasDelPaciente(dni);
+        }
+        if (fecha != null) {
+            return citaService.agendaDelDia(fecha);
+        }
         return citaService.listar();
     }
 
     @GetMapping("/disponibilidad")
     public List<LocalDateTime> disponibilidad(
             @RequestParam Long medicoId,
-            @RequestParam LocalDateTime fecha) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         return citaService.disponibilidad(medicoId, fecha);
     }
 
     @PostMapping
-    public ResponseEntity<Cita> reservar(@Valid @RequestBody Cita cita) {
-        return new ResponseEntity<>(citaService.reservar(cita), HttpStatus.CREATED);
+    public ResponseEntity<CitaResponse> reservar(@Valid @RequestBody CitaRequest datos) {
+        return new ResponseEntity<>(citaService.reservar(datos), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public Cita reprogramar(@PathVariable Long id,
-                            @RequestParam LocalDateTime fechaHora) {
+    public CitaResponse reprogramar(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHora) {
         return citaService.reprogramar(id, fechaHora);
+    }
+
+    @PutMapping("/{id}/estado")
+    public CitaResponse cambiarEstado(@PathVariable Long id, @RequestParam EstadoCita valor) {
+        return citaService.cambiarEstado(id, valor);
     }
 
     @DeleteMapping("/{id}")

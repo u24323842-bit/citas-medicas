@@ -5,14 +5,17 @@ import pe.edu.utp.citasmedicas.model.Cita;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface CitaRepository extends JpaRepository<Cita, Long> {
 
-    boolean existsByMedicoIdAndFechaHora(Long medicoId, LocalDateTime fechaHora);
+    Optional<Cita> findByMedicoIdAndFechaHora(Long medicoId, LocalDateTime fechaHora);
 
     List<Cita> findByMedicoIdAndFechaHoraBetween(Long medicoId,
                                                  LocalDateTime desde,
                                                  LocalDateTime hasta);
 
-    List<Cita> findByPacienteId(Long pacienteId);
+    List<Cita> findByPacienteDniOrderByFechaHoraDesc(String dni);
+
+    List<Cita> findByFechaHoraBetweenOrderByFechaHora(LocalDateTime desde, LocalDateTime hasta);
 }

@@ -7,11 +7,10 @@ import pe.edu.utp.citasmedicas.repository.MedicoRepository;
 import java.util.List;
 
 /**
- * Servicios REST para consulta de medicos activos por especialidad.
+ * Servicios REST para consulta de medicos por especialidad.
  */
 @RestController
 @RequestMapping("/api/medicos")
-@CrossOrigin(origins = "http://localhost:4200")
 public class MedicoController {
 
     private final MedicoRepository medicoRepository;
@@ -21,9 +20,9 @@ public class MedicoController {
     }
 
     @GetMapping
-    public List<Medico> listarPorEspecialidad(@RequestParam(required = false) Long especialidadId) {
+    public List<Medico> listar(@RequestParam(required = false) Long especialidadId) {
         if (especialidadId != null) {
-            return medicoRepository.findByEspecialidadIdAndActivoTrue(especialidadId);
+            return medicoRepository.findByEspecialidadIdOrderByApellidos(especialidadId);
         }
         return medicoRepository.findAll();
     }

@@ -4,42 +4,109 @@ Proyecto academico de la carrera de Ingenieria de Sistemas e Informatica.
 
 El sistema reemplaza el aplicativo heredado del ano 2014 de la Clinica Vitalis,
 incorporando un portal de autoservicio para que el paciente reserve su cita en
-linea y un panel para el personal administrativo.
+linea y un panel para el personal de recepcion.
 
 ## Arquitectura
 
 Arquitectura cliente-servidor:
 
-- **Backend**: Spring Boot, expone servicios REST.
-- **Frontend**: Angular, consume los servicios REST.
-- **Base de datos**: relacional (MySQL / PostgreSQL).
+- **Backend**: Spring Boot 3 (Java 17), expone servicios REST en `/api`.
+- **Frontend**: Angular 18, consume los servicios REST.
+- **Base de datos**: PostgreSQL. Para desarrollo y pruebas existe el perfil `dev`
+  con una base H2 en memoria, que no requiere instalar nada.
 
 ## Estructura del repositorio
 
     citas-medicas/
-      backend/    API REST en Spring Boot
+      backend/    API REST en Spring Boot (Maven Wrapper incluido)
       frontend/   Aplicacion Angular
-      docs/       Documentacion y diagramas del proyecto
+      docs/       Documentacion: procesos BPMN, modelo de base de datos, flujo CI
+      .github/    Plantilla de incidentes y flujo de integracion continua
 
-## Modulos en desarrollo
+## Ejecutar en local
 
-### Backend - servicios REST
+Requisitos: Java 17 y Node 20. No hace falta instalar Maven ni Angular CLI.
+
+Backend (puerto 8080, base H2 en memoria con datos de ejemplo):
+
+    cd backend
+    ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+
+En Windows usar `mvnw.cmd` en lugar de `./mvnw`.
+
+Frontend (puerto 4200):
+
+    cd frontend
+    npm install
+    npm start
+
+Abrir http://localhost:4200. El paciente de prueba tiene DNI `12345678`; cualquier
+otro DNI de 8 digitos permite registrarse.
+
+Pruebas automatizadas del backend (11 pruebas sobre H2):
+
+    cd backend
+    ./mvnw test
+
+### Conectar a PostgreSQL
+
+Sin el perfil `dev`, la API lee la conexion de variables de entorno:
+
+| Variable | Uso | Valor por defecto |
+|---|---|---|
+| `DB_URL` | URL JDBC | `jdbc:postgresql://localhost:5432/citas_medicas` |
+| `DB_USER` | usuario | `postgres` |
+| `DB_PASSWORD` | contrasena | `postgres` |
+| `CORS_ORIGENES` | origenes permitidos, separados por coma | `http://localhost:4200` |
+| `PORT` | puerto HTTP | `8080` |
+
+Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
+`backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
+
+## Funcionalidad
+
+### Portal del paciente
+
+- **Identificacion** (`/paciente`): el paciente ingresa su DNI; si no existe, se registra.
+- **Reservar cita** (`/reserva`): elige especialidad, medico y fecha; el sistema muestra
+  los turnos libres de 30 minutos entre 08:00 y 20:00 y reserva el elegido.
+- **Mis citas** (`/mis-citas`): lista las citas del paciente y permite cancelarlas.
+
+### Panel de recepcion
+
+- **Agenda del dia** (`/recepcion`): citas de toda la clinica por fecha; recepcion confirma
+  la llegada del paciente y marca la cita como atendida.
+
+### Regla de negocio central
+
+Un medico no puede tener dos citas en el mismo horario. Se valida en `CitaService` y
+la tabla `cita` lo garantiza con la restriccion unica `(medico_id, fecha_hora)`.
+Cuando una cita se cancela, el turno vuelve a quedar disponible.
+
+## API REST
 
 | Metodo | Ruta | Descripcion |
 |--------|------|-------------|
-| GET | /api/citas | Lista las citas registradas |
-| GET | /api/citas/disponibilidad | Consulta horarios libres por medico y fecha |
-| POST | /api/citas | Registra una nueva cita |
-| PUT | /api/citas/{id} | Reprograma una cita existente |
+| GET | /api/especialidades | Catalogo de especialidades |
+| GET | /api/medicos?especialidadId= | Medicos de una especialidad |
+| GET | /api/pacientes/{dni} | Busca un paciente por DNI (404 si no existe) |
+| POST | /api/pacientes | Registra un paciente (409 si el DNI ya existe) |
+| GET | /api/citas?dni= | Citas de un paciente |
+| GET | /api/citas?fecha=AAAA-MM-DD | Agenda del dia |
+| GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha |
+| POST | /api/citas | Reserva una cita (409 si el turno esta ocupado) |
+| PUT | /api/citas/{id}?fechaHora= | Reprograma una cita |
+| PUT | /api/citas/{id}/estado?valor= | Recepcion: CONFIRMADA o ATENDIDA |
 | DELETE | /api/citas/{id} | Cancela una cita |
-| GET | /api/pacientes | Lista los pacientes registrados |
-| POST | /api/pacientes | Registra un paciente |
+| GET | /actuator/health | Estado del servicio |
 
-### Frontend - componentes del portal
+Los errores se devuelven como JSON con el campo `mensaje`.
 
-- **Reserva de citas**: busqueda de disponibilidad por especialidad, medico y fecha.
-- **Mis citas**: consulta, reprogramacion y cancelacion de las citas del paciente.
-- **Panel de recepcion**: agenda del dia del personal administrativo.
+## Integracion continua
+
+El flujo `.github/workflows/ci.yml` se ejecuta en cada push o pull request a `main`
+y `develop`: compila el backend y corre sus pruebas, y compila el frontend en modo
+produccion.
 
 ## Autor
 

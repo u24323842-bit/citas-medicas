@@ -4,13 +4,42 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+
 jobs:
-  verificar-estructura:
+  backend:
+    name: Backend (Spring Boot) - compilar y probar
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar estructura de Backend (Spring Boot) y Frontend (Angular)
-        run: |
-          test -f backend/pom.xml
-          test -f frontend/package.json
-          echo "Estructura del proyecto verificada correctamente."
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Pruebas automatizadas (perfil dev, base H2 en memoria)
+        run: ./mvnw -B --no-transfer-progress test
+      - name: Empaquetar el jar
+        run: ./mvnw -B --no-transfer-progress -DskipTests package
+
+  frontend:
+    name: Frontend (Angular) - compilar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Compilar en modo produccion
+        run: npm run build
