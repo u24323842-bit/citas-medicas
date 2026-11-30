@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
-import { Paciente } from './models/catalogo';
-import { PacienteService } from './services/paciente.service';
+import { NOMBRE_ROL, Sesion } from './models/sesion';
+import { SesionService } from './services/sesion.service';
 
 @Component({
   selector: 'app-root',
@@ -13,18 +13,22 @@ import { PacienteService } from './services/paciente.service';
     <header class="cabecera">
       <div class="contenedor barra">
         <h1>Clinica Vitalis</h1>
-        <nav>
-          <a routerLink="/reserva" routerLinkActive="activo">Reservar cita</a>
-          <a routerLink="/mis-citas" routerLinkActive="activo">Mis citas</a>
-          <a routerLink="/recepcion" routerLinkActive="activo">Recepcion</a>
+        <nav *ngIf="sesion as s">
+          <ng-container *ngIf="s.rol === 'PACIENTE'">
+            <a routerLink="/reserva" routerLinkActive="activo">Reservar cita</a>
+            <a routerLink="/mis-citas" routerLinkActive="activo">Mis citas</a>
+          </ng-container>
+          <ng-container *ngIf="s.rol !== 'PACIENTE'">
+            <a routerLink="/recepcion" routerLinkActive="activo">Agenda del dia</a>
+          </ng-container>
         </nav>
         <div class="sesion">
-          <ng-container *ngIf="paciente; else identificar">
-            <span>{{ paciente.nombres }} {{ paciente.apellidos }}</span>
+          <ng-container *ngIf="sesion as s; else entrar">
+            <span>{{ s.nombre }} <small class="rol">{{ nombreRol(s) }}</small></span>
             <button type="button" (click)="salir()">Salir</button>
           </ng-container>
-          <ng-template #identificar>
-            <a routerLink="/paciente">Identificarse</a>
+          <ng-template #entrar>
+            <a routerLink="/login">Iniciar sesion</a>
           </ng-template>
         </div>
       </div>
@@ -37,14 +41,18 @@ import { PacienteService } from './services/paciente.service';
 })
 export class AppComponent {
 
-  constructor(private pacienteService: PacienteService, private router: Router) {}
+  constructor(private sesionService: SesionService, private router: Router) {}
 
-  get paciente(): Paciente | null {
-    return this.pacienteService.actual();
+  get sesion(): Sesion | null {
+    return this.sesionService.actual();
+  }
+
+  nombreRol(s: Sesion): string {
+    return NOMBRE_ROL[s.rol];
   }
 
   salir(): void {
-    this.pacienteService.salir();
-    this.router.navigate(['/paciente']);
+    this.sesionService.salir();
+    this.router.navigate(['/login']);
   }
 }

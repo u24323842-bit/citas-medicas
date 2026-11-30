@@ -1,28 +1,39 @@
 package pe.edu.utp.citasmedicas.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 /**
  * Origenes permitidos para consumir la API. Se configuran con la variable
  * de entorno CORS_ORIGENES (lista separada por comas), de modo que el mismo
  * binario sirve en local (http://localhost:4200) y en la nube (dominio de Vercel).
+ * Spring Security toma esta configuracion para responder las peticiones
+ * previas (OPTIONS) antes de exigir el token.
  */
 @Configuration
-public class CorsConfig implements WebMvcConfigurer {
+public class CorsConfig {
 
-    private final String[] origenes;
+    private final List<String> origenes;
 
     public CorsConfig(@Value("${app.cors.origenes}") String origenes) {
-        this.origenes = origenes.split("\\s*,\\s*");
+        this.origenes = List.of(origenes.split("\\s*,\\s*"));
     }
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .allowedOrigins(origenes)
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS");
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(origenes);
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
+        fuente.registerCorsConfiguration("/api/**", cors);
+        fuente.registerCorsConfiguration("/actuator/**", cors);
+        return fuente;
     }
 }

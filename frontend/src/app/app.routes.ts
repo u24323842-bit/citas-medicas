@@ -1,15 +1,19 @@
 import { Routes } from '@angular/router';
 
-import { PacienteComponent } from './paciente/paciente.component';
+import { InicioComponent } from './inicio/inicio.component';
+import { LoginComponent } from './login/login.component';
+import { RegistroComponent } from './registro/registro.component';
 import { ReservaComponent } from './reserva/reserva.component';
 import { MisCitasComponent } from './mis-citas/mis-citas.component';
 import { RecepcionComponent } from './recepcion/recepcion.component';
+import { conRol } from './services/guardas';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'reserva', pathMatch: 'full' },
-  { path: 'paciente', component: PacienteComponent },
-  { path: 'reserva', component: ReservaComponent },
-  { path: 'mis-citas', component: MisCitasComponent },
-  { path: 'recepcion', component: RecepcionComponent },
-  { path: '**', redirectTo: 'reserva' }
+  { path: '', pathMatch: 'full', component: InicioComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'registro', component: RegistroComponent },
+  { path: 'reserva', component: ReservaComponent, canActivate: [conRol('PACIENTE')] },
+  { path: 'mis-citas', component: MisCitasComponent, canActivate: [conRol('PACIENTE')] },
+  { path: 'recepcion', component: RecepcionComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
+  { path: '**', redirectTo: '' }
 ];

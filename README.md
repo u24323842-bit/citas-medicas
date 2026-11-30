@@ -40,10 +40,18 @@ Frontend (puerto 4200):
     npm install
     npm start
 
-Abrir http://localhost:4200. El paciente de prueba tiene DNI `12345678`; cualquier
-otro DNI de 8 digitos permite registrarse.
+Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales:
 
-Pruebas automatizadas del backend (11 pruebas sobre H2):
+| Usuario | Contrasena | Rol | Pantalla |
+|---|---|---|---|
+| `12345678` | `paciente123` | Paciente de prueba (Juan Perez Gomez) | Reservar cita, Mis citas |
+| `recepcion` | `recepcion123` | Recepcionista | Agenda del dia |
+| `admin` | `admin123` (variable `ADMIN_PASSWORD`) | Administrador TI | Agenda del dia |
+| DNI del medico, p. ej. `40123456` | `medico123` | Medico | Agenda del dia |
+
+Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
+
+Pruebas automatizadas del backend (15 pruebas sobre H2):
 
     cd backend
     ./mvnw test
@@ -59,15 +67,25 @@ Sin el perfil `dev`, la API lee la conexion de variables de entorno:
 | `DB_PASSWORD` | contrasena | `postgres` |
 | `CORS_ORIGENES` | origenes permitidos, separados por coma | `http://localhost:4200` |
 | `PORT` | puerto HTTP | `8080` |
+| `JWT_SECRETO` | clave de firma de los tokens (minimo 32 caracteres) | clave de desarrollo |
+| `JWT_HORAS` | vigencia del token en horas | `8` |
+| `ADMIN_PASSWORD` | contrasena inicial del usuario `admin` | `admin123` |
 
 Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 `backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
 
 ## Funcionalidad
 
+### Acceso y roles
+
+- **Iniciar sesion** (`/login`) y **registro de pacientes** (`/registro`). La API emite un token JWT
+  que el portal envia en cada peticion; cada rol ve solo sus pantallas y la API rechaza con 401 las
+  peticiones sin token y con 403 las que no corresponden al rol.
+- Roles: `PACIENTE` (portal de autoservicio), `RECEPCIONISTA` (agenda y ventanilla), `MEDICO`
+  (sus turnos) y `ADMIN` (catalogo de medicos, especialidades y horarios).
+
 ### Portal del paciente
 
-- **Identificacion** (`/paciente`): el paciente ingresa su DNI; si no existe, se registra.
 - **Reservar cita** (`/reserva`): elige especialidad, medico y fecha; el sistema muestra
   los turnos libres de 30 minutos entre 08:00 y 20:00 y reserva el elegido.
 - **Mis citas** (`/mis-citas`): lista las citas del paciente y permite cancelarlas.
@@ -87,10 +105,13 @@ Cuando una cita se cancela, el turno vuelve a quedar disponible.
 
 | Metodo | Ruta | Descripcion |
 |--------|------|-------------|
-| GET | /api/especialidades | Catalogo de especialidades |
-| GET | /api/medicos?especialidadId= | Medicos de una especialidad |
+| POST | /api/auth/login | Inicia sesion: devuelve el token y el rol (401 si las credenciales fallan) |
+| POST | /api/auth/registro | Crea la cuenta de un paciente y la inicia (409 si el DNI ya existe) |
+| GET | /api/auth/yo | Sesion vigente |
+| GET | /api/especialidades | Catalogo de especialidades (publico) |
+| GET | /api/medicos?especialidadId= | Medicos de una especialidad (publico) |
 | GET | /api/pacientes/{dni} | Busca un paciente por DNI (404 si no existe) |
-| POST | /api/pacientes | Registra un paciente (409 si el DNI ya existe) |
+| POST | /api/pacientes | Recepcion registra un paciente en ventanilla (409 si el DNI ya existe) |
 | GET | /api/citas?dni= | Citas de un paciente |
 | GET | /api/citas?fecha=AAAA-MM-DD | Agenda del dia |
 | GET | /api/citas/disponibilidad?medicoId=&fecha= | Turnos libres de un medico en una fecha |
@@ -100,6 +121,7 @@ Cuando una cita se cancela, el turno vuelve a quedar disponible.
 | DELETE | /api/citas/{id} | Cancela una cita |
 | GET | /actuator/health | Estado del servicio |
 
+Salvo las rutas publicas, todas exigen la cabecera `Authorization: Bearer <token>`.
 Los errores se devuelven como JSON con el campo `mensaje`.
 
 ## Integracion continua
