@@ -196,13 +196,13 @@ INSERT INTO especialidad (nombre, descripcion)
 SELECT 'Dermatología', 'Enfermedades de la piel'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Dermatología');
 INSERT INTO especialidad (nombre, descripcion)
-SELECT 'Traumatología', 'Lesiones de huesos, musculos y articulaciones'
+SELECT 'Traumatología', 'Lesiones de huesos, músculos y articulaciones'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Traumatología');
 INSERT INTO especialidad (nombre, descripcion)
-SELECT 'Oftalmología', 'Salud de los ojos y la vision'
+SELECT 'Oftalmología', 'Salud de los ojos y la visión'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Oftalmología');
 INSERT INTO especialidad (nombre, descripcion)
-SELECT 'Otorrinolaringología', 'Oido, nariz y garganta'
+SELECT 'Otorrinolaringología', 'Oído, nariz y garganta'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Otorrinolaringología');
 INSERT INTO especialidad (nombre, descripcion)
 SELECT 'Gastroenterología', 'Aparato digestivo'
@@ -211,7 +211,7 @@ INSERT INTO especialidad (nombre, descripcion)
 SELECT 'Psicología', 'Salud mental y bienestar emocional'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Psicología');
 INSERT INTO especialidad (nombre, descripcion)
-SELECT 'Nutrición', 'Alimentacion y control de peso'
+SELECT 'Nutrición', 'Alimentación y control de peso'
 WHERE NOT EXISTS (SELECT 1 FROM especialidad WHERE nombre = 'Nutrición');
 INSERT INTO medico (dni, nombres, apellidos, colegiatura, especialidad_id)
 SELECT '48901234', 'Fernando', 'Alvarado Pinto', 'CMP 038452', (SELECT id FROM especialidad WHERE nombre = 'Medicina general')
