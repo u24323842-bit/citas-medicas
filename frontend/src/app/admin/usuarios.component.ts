@@ -7,6 +7,10 @@ import { NOMBRE_ROL, Rol } from '../models/sesion';
 import { AdminService } from '../services/admin.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { DialogoService } from '../compartido/dialogo.service';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 import { PaginadorComponent, coincide, paginar } from '../compartido/paginador.component';
 
 type Pestana = 'PERSONAL' | 'MEDICO' | 'PACIENTE';
@@ -19,7 +23,7 @@ type Pestana = 'PERSONAL' | 'MEDICO' | 'PACIENTE';
 @Component({
   selector: 'app-admin-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginadorComponent],
+  imports: [CommonModule, FormsModule, PaginadorComponent, IconoComponent, VacioComponent],
   templateUrl: './usuarios.component.html'
 })
 export class UsuariosComponent implements OnInit {
@@ -43,7 +47,8 @@ export class UsuariosComponent implements OnInit {
   error = '';
   cargando = false;
 
-  constructor(private admin: AdminService, private sesion: SesionService) {}
+  constructor(private admin: AdminService, private sesion: SesionService,
+              private dialogo: DialogoService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.cargar();
@@ -104,7 +109,7 @@ export class UsuariosComponent implements OnInit {
     this.admin.crearUsuario(this.form).subscribe({
       next: (u) => {
         this.cargando = false;
-        this.mensaje = `Cuenta "${u.usuario}" creada (${this.nombreRol(u.rol)}).`;
+        this.avisos.exito(`Cuenta "${u.usuario}" creada (${this.nombreRol(u.rol)}).`);
         this.form = { usuario: '', nombre: '', rol: 'RECEPCIONISTA', clave: '' };
         this.mostrarForm = false;
         this.cambiarPestana('PERSONAL');
@@ -117,16 +122,18 @@ export class UsuariosComponent implements OnInit {
     });
   }
 
-  cambiarEstado(u: Usuario): void {
-    const accion = u.activo ? 'desactivar' : 'activar';
-    if (!confirm(`¿${accion.charAt(0).toUpperCase() + accion.slice(1)} la cuenta "${u.usuario}" (${u.nombre})?`)) {
+  async cambiarEstado(u: Usuario): Promise<void> {
+    const seguro = await this.dialogo.confirmar(u.activo
+      ? { titulo: 'Desactivar cuenta', mensaje: `${u.nombre} (${u.usuario}) ya no podrá iniciar sesión hasta que la cuenta se active de nuevo.`, aceptar: 'Desactivar', peligro: true }
+      : { titulo: 'Activar cuenta', mensaje: `${u.nombre} (${u.usuario}) volverá a poder iniciar sesión con su contraseña actual.`, aceptar: 'Activar' });
+    if (!seguro) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.admin.editarUsuario(u.id, { usuario: u.usuario, nombre: u.nombre, activo: !u.activo }).subscribe({
       next: (actualizado) => {
-        this.mensaje = `Cuenta "${u.usuario}" ${actualizado.activo ? 'activada' : 'desactivada'}.`;
+        this.avisos.exito(`Cuenta "${u.usuario}" ${actualizado.activo ? 'activada' : 'desactivada'}.`);
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)
@@ -157,7 +164,7 @@ export class UsuariosComponent implements OnInit {
     }
     this.admin.editarUsuario(u.id, { usuario: u.usuario, nombre: u.nombre, clave: this.claveNueva }).subscribe({
       next: () => {
-        this.mensaje = `Contraseña de "${u.usuario}" restablecida.`;
+        this.avisos.exito(`Contraseña de "${u.usuario}" restablecida.`);
         this.restableciendo = null;
       },
       error: (e) => this.error = mensajeDeError(e)

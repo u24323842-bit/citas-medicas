@@ -19,7 +19,7 @@ import pe.edu.utp.citasmedicas.repository.UsuarioRepository;
  * Crea las cuentas iniciales si no existen (se ejecuta despues de data.sql):
  *
  *   admin / [ADMIN_PASSWORD, por defecto admin123]   rol ADMIN
- *   recepcion / recepcion123                         rol RECEPCIONISTA
+ *   recepcion, recepcion2, recepcion3 / recepcion123  rol RECEPCIONISTA (tres cuentas de ventanilla)
  *   DNI del medico / medico123                       rol MEDICO (uno por medico del catalogo)
  *   12345678 / paciente123                           rol PACIENTE (paciente de prueba)
  *
@@ -50,7 +50,9 @@ public class CargadorUsuarios implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         crearSiFalta("admin", claveAdmin, Rol.ADMIN, "Administrador TI", null, null);
-        crearSiFalta("recepcion", "recepcion123", Rol.RECEPCIONISTA, "Recepción Vitalis", null, null);
+        crearSiFalta("recepcion", "recepcion123", Rol.RECEPCIONISTA, "Recepción Ventanilla 1", null, null);
+        crearSiFalta("recepcion2", "recepcion123", Rol.RECEPCIONISTA, "Recepción Ventanilla 2", null, null);
+        crearSiFalta("recepcion3", "recepcion123", Rol.RECEPCIONISTA, "Recepción Turno Tarde", null, null);
 
         pacientes.findByDni("12345678").ifPresent(p ->
                 crearSiFalta(p.getDni(), "paciente123", Rol.PACIENTE,

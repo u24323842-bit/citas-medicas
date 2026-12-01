@@ -15,7 +15,7 @@
       Hasta
       <input type="date" [(ngModel)]="hasta" name="hasta">
     </label>
-    <button type="submit">Consultar</button>
+    <button type="submit"><app-icono nombre="buscar"></app-icono> Consultar</button>
     <label>
       Tipo
       <select [(ngModel)]="tipoFiltro" name="tipoFiltro" (ngModelChange)="pagina = 1">
@@ -27,10 +27,9 @@
       Buscar
       <input type="search" [(ngModel)]="filtro" name="filtro" (ngModelChange)="pagina = 1" placeholder="Paciente, correo, asunto o cita">
     </label>
-    <button type="button" class="primario" (click)="ejecutarRecordatorios()">Emitir recordatorios ahora</button>
+    <button type="button" class="primario" (click)="ejecutarRecordatorios()"><app-icono nombre="enviar"></app-icono> Emitir recordatorios ahora</button>
   </form>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <div class="reprogramar" *ngIf="abierta as n">
@@ -38,11 +37,11 @@
     <p class="ayuda">Para: {{ n.destinatario }} · {{ fecha(n.creadaEn) }} · Cita <a [routerLink]="['/citas', n.citaId]">{{ n.citaId }}</a></p>
     <pre class="correo">{{ n.cuerpo }}</pre>
     <p class="error" *ngIf="n.error">Error de envío: {{ n.error }}</p>
-    <button type="button" (click)="abierta = null">Cerrar</button>
+    <button type="button" (click)="abierta = null"><app-icono nombre="cerrar"></app-icono> Cerrar</button>
   </div>
 
-  <p class="aviso" *ngIf="lista.length === 0 && !error">No hay notificaciones registradas.</p>
-  <p class="aviso" *ngIf="lista.length > 0 && filtradas.length === 0">Ninguna notificación coincide con el filtro.</p>
+  <app-vacio *ngIf="lista.length === 0 && !error" icono="campana" titulo="Sin notificaciones en el período">Los correos se registran al reservar, reprogramar o cancelar una cita, y con el recordatorio de 24 horas.</app-vacio>
+  <app-vacio *ngIf="lista.length > 0 && filtradas.length === 0" icono="buscar" titulo="Ninguna notificación coincide">Pruebe con otro tipo o con otro texto de búsqueda.</app-vacio>
 
   <div class="tabla-scroll" *ngIf="filtradas.length > 0">
     <table class="tabla-compacta">
@@ -65,7 +64,7 @@
           <td>{{ n.destinatario }}</td>
           <td>{{ n.asunto }}</td>
           <td><span class="estado" [attr.data-estado]="estadoVisual(n.estado)">{{ n.estado }}</span></td>
-          <td class="acciones-fila"><button type="button" (click)="abierta = n">Ver</button></td>
+          <td class="acciones-fila"><button type="button" (click)="abierta = n"><app-icono nombre="ver"></app-icono> Ver</button></td>
         </tr>
       </tbody>
     </table>

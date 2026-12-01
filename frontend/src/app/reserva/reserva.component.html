@@ -38,7 +38,7 @@
     </label>
 
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando || !medicoId || !fecha">Buscar turnos</button>
+      <button type="submit" class="primario" [disabled]="cargando || !medicoId || !fecha"><app-icono nombre="buscar"></app-icono> Buscar turnos</button>
     </div>
   </form>
 
@@ -49,7 +49,7 @@
     <h3>Turnos disponibles el {{ fechaLarga(fecha) }}</h3>
     <p class="aviso" *ngIf="horariosLibres.length === 0">No quedan turnos libres ese día. Pruebe otra fecha u otro médico.</p>
     <div class="franja" *ngIf="turnosManana.length">
-      <h4>Mañana</h4>
+      <h4><app-icono nombre="sol"></app-icono> Mañana</h4>
       <ul class="horarios">
         <li *ngFor="let horario of turnosManana">
           <button type="button" (click)="elegirTurno(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
@@ -57,7 +57,7 @@
       </ul>
     </div>
     <div class="franja" *ngIf="turnosTarde.length">
-      <h4>Tarde</h4>
+      <h4><app-icono nombre="luna"></app-icono> Tarde</h4>
       <ul class="horarios">
         <li *ngFor="let horario of turnosTarde">
           <button type="button" (click)="elegirTurno(horario)" [disabled]="cargando">{{ hora(horario) }}</button>
@@ -81,8 +81,8 @@
       <dd>{{ motivo || '-' }}</dd>
     </dl>
     <div class="acciones">
-      <button type="button" class="primario" (click)="confirmar()" [disabled]="cargando">Confirmar reserva</button>
-      <button type="button" (click)="turnoElegido = null">Elegir otro turno</button>
+      <button type="button" class="primario" (click)="confirmar()" [disabled]="cargando"><app-icono nombre="check"></app-icono> Confirmar reserva</button>
+      <button type="button" (click)="turnoElegido = null"><app-icono nombre="flecha-izquierda"></app-icono> Elegir otro turno</button>
     </div>
   </div>
 </section>

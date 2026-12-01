@@ -2,7 +2,6 @@
   <h2>Mis citas</h2>
   <p class="ayuda">Paciente: <strong>{{ sesion.nombre }}</strong> (DNI {{ sesion.dni }}). Puede reprogramar o cancelar con al menos 4 horas de anticipación.</p>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <app-reprogramar [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
@@ -32,10 +31,10 @@
           <td>{{ cita.medicoNombre }}</td>
           <td><span class="estado" [attr.data-estado]="cita.estado">{{ cita.estado }}</span></td>
           <td class="acciones-fila">
-            <a class="enlace-boton" [routerLink]="['/citas', cita.id]">Comprobante</a>
+            <a class="enlace-boton" [routerLink]="['/citas', cita.id]"><app-icono nombre="documento"></app-icono> Comprobante</a>
             <ng-container *ngIf="puedeModificar(cita)">
-              <button type="button" (click)="iniciarReprogramacion(cita)">Reprogramar</button>
-              <button type="button" class="peligro" (click)="cancelar(cita)">Cancelar</button>
+              <button type="button" (click)="iniciarReprogramacion(cita)"><app-icono nombre="repetir"></app-icono> Reprogramar</button>
+              <button type="button" class="peligro" (click)="cancelar(cita)"><app-icono nombre="cerrar"></app-icono> Cancelar</button>
             </ng-container>
             <small class="ayuda" *ngIf="esVigente(cita) && !puedeModificar(cita)">Menos de 4 h: llame a recepción</small>
           </td>
@@ -45,6 +44,6 @@
   </div>
   <app-paginador [total]="filtradas.length" [(pagina)]="pagina" [(porPagina)]="porPagina"></app-paginador>
 
-  <p class="aviso" *ngIf="citas.length === 0 && !error">No tiene citas registradas. <a routerLink="/reserva">Reserve su primera cita</a>.</p>
-  <p class="aviso" *ngIf="citas.length > 0 && filtradas.length === 0">No tiene citas próximas. Revise el historial o <a routerLink="/reserva">reserve una nueva</a>.</p>
+  <app-vacio *ngIf="citas.length === 0 && !error" icono="calendario" titulo="Aún no tiene citas">Reserve su primera cita eligiendo especialidad, médico y turno. <a routerLink="/reserva">Reservar cita</a></app-vacio>
+  <app-vacio *ngIf="citas.length > 0 && filtradas.length === 0" icono="calendario" titulo="No tiene citas próximas">Revise el historial o <a routerLink="/reserva">reserve una nueva</a>.</app-vacio>
 </section>

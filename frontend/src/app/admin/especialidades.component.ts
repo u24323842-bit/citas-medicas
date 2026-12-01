@@ -7,12 +7,16 @@ import { EspecialidadRequest } from '../models/admin';
 import { AdminService } from '../services/admin.service';
 import { CatalogoService } from '../services/catalogo.service';
 import { mensajeDeError } from '../services/errores';
+import { DialogoService } from '../compartido/dialogo.service';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 
 /** Administracion: catalogo de especialidades (CU-08). */
 @Component({
   selector: 'app-admin-especialidades',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IconoComponent, VacioComponent],
   templateUrl: './especialidades.component.html'
 })
 export class EspecialidadesComponent implements OnInit {
@@ -24,7 +28,8 @@ export class EspecialidadesComponent implements OnInit {
   error = '';
   cargando = false;
 
-  constructor(private catalogo: CatalogoService, private admin: AdminService) {}
+  constructor(private catalogo: CatalogoService, private admin: AdminService,
+              private dialogo: DialogoService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.cargar();
@@ -67,7 +72,7 @@ export class EspecialidadesComponent implements OnInit {
         this.cargando = false;
         const texto = this.editandoId ? `Especialidad "${e.nombre}" actualizada.` : `Especialidad "${e.nombre}" creada.`;
         this.nuevo();
-        this.mensaje = texto;
+        this.avisos.exito(texto);
         this.cargar();
       },
       error: (e) => {
@@ -77,15 +82,21 @@ export class EspecialidadesComponent implements OnInit {
     });
   }
 
-  eliminar(e: Especialidad): void {
-    if (!confirm(`¿Eliminar la especialidad "${e.nombre}"?`)) {
+  async eliminar(e: Especialidad): Promise<void> {
+    const seguro = await this.dialogo.confirmar({
+      titulo: 'Eliminar especialidad',
+      mensaje: `Se eliminará la especialidad "${e.nombre}" del catálogo. Esta acción no se puede deshacer.`,
+      aceptar: 'Eliminar',
+      peligro: true
+    });
+    if (!seguro) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.admin.eliminarEspecialidad(e.id).subscribe({
       next: () => {
-        this.mensaje = `Especialidad "${e.nombre}" eliminada.`;
+        this.avisos.exito(`Especialidad "${e.nombre}" eliminada.`);
         this.cargar();
       },
       error: (err) => this.error = mensajeDeError(err)

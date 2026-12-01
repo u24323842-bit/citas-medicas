@@ -6,6 +6,8 @@ import { Router, RouterLink } from '@angular/router';
 import { RegistroPaciente } from '../models/sesion';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { PortadaComponent } from '../compartido/portada.component';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Registro de un paciente nuevo desde el portal (CU-01). Al terminar,
@@ -14,7 +16,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PortadaComponent, IconoComponent],
   templateUrl: './registro.component.html'
 })
 export class RegistroComponent {

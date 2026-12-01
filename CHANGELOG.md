@@ -2,7 +2,27 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
-## [v1.1.0] - en desarrollo (Proyecto Final)
+## [v1.2.0] - 2026-12-01 (Proyecto Final)
+
+### Añadido (Added)
+- **Panel de inicio por rol (`/panel`):** primera pantalla tras iniciar sesión. Paciente: próxima cita con
+  acciones, citas próximas, atenciones e historial. Médico: su agenda de hoy en cifras y las siguientes
+  citas. Recepción: programadas, por confirmar, confirmadas, atendidas y médicos con agenda. Administración:
+  lo mismo más especialidades, médicos del catálogo y cuentas activas. Accesos directos a cada módulo.
+- **Sistema de diseño del portal:** tokens de color, tipografía (Inter), espaciado, radios y sombras en
+  `styles.css`; cabecera clara con marca, avatar con iniciales y menú con iconos; iconos vectoriales propios
+  (`app-icono`, sin librerías); cuadros de confirmación propios (`DialogoService` + `app-dialogo`) en lugar
+  del `confirm()` del navegador; avisos flotantes que se cierran solos (`AvisosService` + `app-avisos`) para
+  el resultado de cada acción; estados vacíos con icono y acción sugerida (`app-vacio`); portada para el
+  inicio de sesión y el registro; favicon; título de pestaña por pantalla (`TitleStrategy`); fechas en
+  español (`LOCALE_ID`); diseño adaptable a móvil en todas las pantallas.
+- **Cuentas de ejemplo:** tres cuentas de recepción (`recepcion`, `recepcion2`, `recepcion3`).
+
+### Cambiado (Changed)
+- Tras iniciar sesión se llega al panel de inicio en lugar de la agenda o la reserva.
+- Versión de la API y del portal: 1.2.0.
+
+## [v1.1.0] - 2026-12-01 (Proyecto Final)
 
 ### Añadido (Added)
 - **Autenticación y roles (CU-01):** tabla `usuario` con contraseña cifrada (BCrypt) y cuatro roles

@@ -1,0 +1,84 @@
+<ng-container *ngIf="sesion as s">
+  <header class="saludo">
+    <div>
+      <h2>{{ saludo }}, {{ s.nombre }}</h2>
+      <p class="ayuda">{{ hoy | date:'EEEE d \'de\' MMMM \'de\' y' }} · {{ nombreRol }}</p>
+    </div>
+    <a *ngIf="s.rol === 'PACIENTE'" routerLink="/reserva" class="boton primario"><app-icono nombre="calendario-mas"></app-icono> Reservar cita</a>
+    <a *ngIf="s.rol === 'RECEPCIONISTA' || s.rol === 'ADMIN'" routerLink="/recepcion/ventanilla" class="boton primario"><app-icono nombre="usuario-mas"></app-icono> Atender en ventanilla</a>
+  </header>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <!-- Paciente -->
+  <ng-container *ngIf="s.rol === 'PACIENTE' && !cargando">
+    <section class="tarjeta proxima-cita" *ngIf="proximaCita as c; else sinProxima">
+      <div class="proxima-cita-fecha">
+        <span class="dia">{{ c.fechaHora | date:'d' }}</span>
+        <span class="mes">{{ c.fechaHora | date:'MMM' }}</span>
+      </div>
+      <div class="proxima-cita-datos">
+        <p class="etiqueta">Su próxima cita</p>
+        <h3>{{ fechaLarga(c.fechaHora) }}, {{ hora(c.fechaHora) }}</h3>
+        <p>{{ c.especialidad }} · {{ c.medicoNombre }} <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></p>
+        <div class="acciones">
+          <a class="boton" [routerLink]="['/citas', c.id]"><app-icono nombre="documento"></app-icono> Comprobante</a>
+          <a class="boton" routerLink="/mis-citas"><app-icono nombre="lista"></app-icono> Ver todas</a>
+        </div>
+      </div>
+    </section>
+    <ng-template #sinProxima>
+      <section class="tarjeta">
+        <app-vacio icono="calendario" titulo="No tiene citas próximas">Reserve una cita eligiendo especialidad, médico y turno. Recibirá la confirmación por correo.</app-vacio>
+      </section>
+    </ng-template>
+
+    <div class="indicadores-panel">
+      <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="calendario"></app-icono></span><strong>{{ proximas.length }}</strong><span>Citas próximas</span></div>
+      <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="check-circulo"></app-icono></span><strong>{{ atendidas }}</strong><span>Atenciones recibidas</span></div>
+      <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="historial"></app-icono></span><strong>{{ misCitas.length }}</strong><span>Citas en su historial</span></div>
+    </div>
+  </ng-container>
+
+  <!-- Médico, recepción y administración: la agenda de hoy en cifras -->
+  <ng-container *ngIf="s.rol !== 'PACIENTE' && !cargando">
+    <div class="indicadores-panel" [class.cuatro]="s.rol === 'ADMIN'">
+      <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="calendario"></app-icono></span><strong>{{ programadasHoy }}</strong><span>{{ s.rol === 'MEDICO' ? 'Citas hoy con usted' : 'Citas programadas hoy' }}</span></div>
+      <div class="indicador-panel"><span class="icono-circulo tono-aviso"><app-icono nombre="reloj"></app-icono></span><strong>{{ cuantas('RESERVADA') }}</strong><span>Por confirmar</span></div>
+      <div class="indicador-panel"><span class="icono-circulo tono-exito"><app-icono nombre="check"></app-icono></span><strong>{{ cuantas('CONFIRMADA') }}</strong><span>Confirmadas</span></div>
+      <div class="indicador-panel"><span class="icono-circulo tono-neutro"><app-icono nombre="check-circulo"></app-icono></span><strong>{{ cuantas('ATENDIDA') }}</strong><span>Atendidas</span></div>
+      <div class="indicador-panel" *ngIf="s.rol !== 'MEDICO'"><span class="icono-circulo"><app-icono nombre="estetoscopio"></app-icono></span><strong>{{ medicosHoy }}</strong><span>Médicos con agenda hoy</span></div>
+      <ng-container *ngIf="s.rol === 'ADMIN'">
+        <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="actividad"></app-icono></span><strong>{{ totalEspecialidades }}</strong><span>Especialidades</span></div>
+        <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="usuarios"></app-icono></span><strong>{{ totalMedicos }}</strong><span>Médicos en el catálogo</span></div>
+        <div class="indicador-panel"><span class="icono-circulo"><app-icono nombre="candado"></app-icono></span><strong>{{ cuentasActivas }}</strong><span>Cuentas activas</span></div>
+      </ng-container>
+    </div>
+
+    <section class="tarjeta">
+      <div class="tarjeta-titulo">
+        <h3>Siguientes citas de hoy</h3>
+        <a routerLink="/recepcion" class="enlace-boton">{{ s.rol === 'MEDICO' ? 'Ver mi agenda' : 'Ver la agenda completa' }} <app-icono nombre="flecha-derecha"></app-icono></a>
+      </div>
+      <app-vacio *ngIf="siguientes.length === 0" icono="check-circulo" titulo="Nada pendiente por ahora">
+        {{ programadasHoy === 0 ? 'No hay citas programadas para hoy.' : 'Todas las citas de hoy ya fueron atendidas o canceladas.' }}
+      </app-vacio>
+      <ul class="lista-citas" *ngIf="siguientes.length > 0">
+        <li *ngFor="let c of siguientes">
+          <span class="hora">{{ hora(c.fechaHora) }}</span>
+          <span class="quien"><strong>{{ c.pacienteNombre }}</strong><small>{{ s.rol === 'MEDICO' ? (c.motivo || 'Sin motivo indicado') : c.especialidad + ' · ' + c.medicoNombre }}</small></span>
+          <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+
+  <h3 class="titulo-seccion">Accesos</h3>
+  <div class="accesos">
+    <a class="acceso" *ngFor="let a of accesos" [routerLink]="a.ruta">
+      <span class="icono-circulo"><app-icono [nombre]="a.icono"></app-icono></span>
+      <span class="acceso-texto"><strong>{{ a.titulo }}</strong><small>{{ a.texto }}</small></span>
+      <app-icono nombre="chevron-derecha" class="acceso-flecha"></app-icono>
+    </a>
+  </div>
+</ng-container>

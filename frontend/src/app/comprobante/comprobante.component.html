@@ -2,7 +2,7 @@
   <div class="comprobante-cabecera">
     <div>
       <h2>Comprobante de cita</h2>
-      <p class="ayuda">Clínica Vitalis - Sistema Web de Gestión de Citas Medicas</p>
+      <p class="ayuda">Clínica Vitalis · Sistema Web de Gestión de Citas Médicas</p>
     </div>
     <div class="codigo">
       <span>Código</span>
@@ -41,8 +41,8 @@
   </div>
 
   <div class="acciones no-imprimir">
-    <button type="button" class="primario" (click)="imprimir()">Imprimir o guardar en PDF</button>
-    <a [routerLink]="volverA" class="enlace-boton">Volver</a>
+    <button type="button" class="primario" (click)="imprimir()"><app-icono nombre="imprimir"></app-icono> Imprimir o guardar en PDF</button>
+    <a [routerLink]="volverA" class="enlace-boton"><app-icono nombre="flecha-izquierda"></app-icono> Volver</a>
   </div>
 </section>
 <p class="error" *ngIf="error">{{ error }}</p>

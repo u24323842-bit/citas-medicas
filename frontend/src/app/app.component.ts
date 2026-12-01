@@ -4,88 +4,104 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
 
 import { NOMBRE_ROL, Rol, Sesion } from './models/sesion';
 import { SesionService } from './services/sesion.service';
+import { IconoComponent } from './compartido/icono.component';
+import { DialogoComponent } from './compartido/dialogo.component';
+import { AvisosComponent } from './compartido/avisos.component';
 
 interface Enlace {
   ruta: string;
   texto: string;
+  icono: string;
   exacto?: boolean;
 }
 
 /** Grupo del menú: un enlace suelto (sin título) o un desplegable con varios. */
 interface Grupo {
   titulo: string;
+  icono?: string;
   enlaces: Enlace[];
 }
 
+const INICIO: Grupo = { titulo: '', enlaces: [{ ruta: '/panel', texto: 'Inicio', icono: 'inicio' }] };
+const AGENDA: Grupo = { titulo: 'Agenda', icono: 'calendario', enlaces: [
+  { ruta: '/recepcion', texto: 'Agenda del día', icono: 'calendario', exacto: true },
+  { ruta: '/recepcion/ventanilla', texto: 'Ventanilla', icono: 'usuario-mas' }
+] };
+const GESTION: Grupo = { titulo: 'Gestión', icono: 'grafico', enlaces: [
+  { ruta: '/notificaciones', texto: 'Notificaciones', icono: 'campana' },
+  { ruta: '/reportes', texto: 'Reportes', icono: 'grafico' }
+] };
+
 const MENU: Record<Rol, Grupo[]> = {
   PACIENTE: [
-    { titulo: '', enlaces: [{ ruta: '/reserva', texto: 'Reservar cita' }] },
-    { titulo: '', enlaces: [{ ruta: '/mis-citas', texto: 'Mis citas' }] }
+    INICIO,
+    { titulo: '', enlaces: [{ ruta: '/reserva', texto: 'Reservar cita', icono: 'calendario-mas' }] },
+    { titulo: '', enlaces: [{ ruta: '/mis-citas', texto: 'Mis citas', icono: 'lista' }] }
   ],
   MEDICO: [
-    { titulo: '', enlaces: [{ ruta: '/recepcion', texto: 'Mi agenda' }] }
+    INICIO,
+    { titulo: '', enlaces: [{ ruta: '/recepcion', texto: 'Mi agenda', icono: 'calendario' }] }
   ],
-  RECEPCIONISTA: [
-    { titulo: 'Agenda', enlaces: [
-      { ruta: '/recepcion', texto: 'Agenda del día', exacto: true },
-      { ruta: '/recepcion/ventanilla', texto: 'Ventanilla' }
-    ] },
-    { titulo: 'Gestión', enlaces: [
-      { ruta: '/notificaciones', texto: 'Notificaciones' },
-      { ruta: '/reportes', texto: 'Reportes' }
-    ] }
-  ],
+  RECEPCIONISTA: [INICIO, AGENDA, GESTION],
   ADMIN: [
-    { titulo: 'Agenda', enlaces: [
-      { ruta: '/recepcion', texto: 'Agenda del día', exacto: true },
-      { ruta: '/recepcion/ventanilla', texto: 'Ventanilla' }
+    INICIO,
+    AGENDA,
+    { titulo: 'Administración', icono: 'ajustes', enlaces: [
+      { ruta: '/admin/especialidades', texto: 'Especialidades', icono: 'actividad' },
+      { ruta: '/admin/medicos', texto: 'Médicos', icono: 'estetoscopio' },
+      { ruta: '/admin/usuarios', texto: 'Cuentas', icono: 'usuarios' }
     ] },
-    { titulo: 'Administración', enlaces: [
-      { ruta: '/admin/especialidades', texto: 'Especialidades' },
-      { ruta: '/admin/medicos', texto: 'Médicos' },
-      { ruta: '/admin/usuarios', texto: 'Cuentas' }
-    ] },
-    { titulo: 'Gestión', enlaces: [
-      { ruta: '/notificaciones', texto: 'Notificaciones' },
-      { ruta: '/reportes', texto: 'Reportes' }
-    ] }
+    GESTION
   ]
 };
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconoComponent, DialogoComponent, AvisosComponent],
   template: `
     <header class="cabecera">
       <div class="contenedor barra">
-        <a class="marca" routerLink="/">Clínica Vitalis</a>
+        <a class="marca" routerLink="/">
+          <span class="marca-icono"><app-icono nombre="cruz"></app-icono></span>
+          <span class="marca-texto">Clínica Vitalis <small>Citas médicas</small></span>
+        </a>
         <button type="button" class="hamburguesa" *ngIf="sesion" (click)="menuAbierto = !menuAbierto"
-                [attr.aria-expanded]="menuAbierto" aria-label="Abrir el menú">&#9776;</button>
+                [attr.aria-expanded]="menuAbierto" aria-label="Abrir el menú">
+          <app-icono [nombre]="menuAbierto ? 'cerrar' : 'menu'"></app-icono>
+        </button>
         <nav *ngIf="sesion as s" [class.abierto]="menuAbierto">
           <ng-container *ngFor="let g of grupos; let i = index">
             <a *ngIf="!g.titulo" [routerLink]="g.enlaces[0].ruta" routerLinkActive="activo"
-               [routerLinkActiveOptions]="{ exact: !!g.enlaces[0].exacto }" (click)="cerrarMenus()">{{ g.enlaces[0].texto }}</a>
+               [routerLinkActiveOptions]="{ exact: !!g.enlaces[0].exacto }" (click)="cerrarMenus()">
+              <app-icono [nombre]="g.enlaces[0].icono"></app-icono> {{ g.enlaces[0].texto }}
+            </a>
             <div class="grupo" *ngIf="g.titulo" [class.desplegado]="grupoAbierto === i">
-              <button type="button" (click)="alternarGrupo(i, $event)" [class.activo]="grupoActivo(g)">{{ g.titulo }} &#9662;</button>
+              <button type="button" (click)="alternarGrupo(i, $event)" [class.activo]="grupoActivo(g)">
+                <app-icono [nombre]="g.icono || 'inicio'"></app-icono> {{ g.titulo }} <app-icono nombre="chevron-abajo" class="chevron"></app-icono>
+              </button>
               <div class="desplegable">
                 <a *ngFor="let e of g.enlaces" [routerLink]="e.ruta" routerLinkActive="activo"
-                   [routerLinkActiveOptions]="{ exact: !!e.exacto }" (click)="cerrarMenus()">{{ e.texto }}</a>
+                   [routerLinkActiveOptions]="{ exact: !!e.exacto }" (click)="cerrarMenus()">
+                  <app-icono [nombre]="e.icono"></app-icono> {{ e.texto }}
+                </a>
               </div>
             </div>
           </ng-container>
           <div class="sesion-movil">
-            <span>{{ s.nombre }} <small class="rol">{{ nombreRol(s) }}</small></span>
-            <button type="button" (click)="salir()">Salir</button>
+            <span class="avatar">{{ iniciales(s) }}</span>
+            <span class="quien">{{ s.nombre }} <small class="rol">{{ nombreRol(s) }}</small></span>
+            <button type="button" (click)="salir()"><app-icono nombre="salir"></app-icono> Salir</button>
           </div>
         </nav>
         <div class="sesion">
           <ng-container *ngIf="sesion as s; else entrar">
-            <span>{{ s.nombre }} <small class="rol">{{ nombreRol(s) }}</small></span>
-            <button type="button" (click)="salir()">Salir</button>
+            <span class="avatar" [title]="s.usuario">{{ iniciales(s) }}</span>
+            <span class="quien">{{ s.nombre }} <small class="rol">{{ nombreRol(s) }}</small></span>
+            <button type="button" (click)="salir()" title="Cerrar sesión"><app-icono nombre="salir"></app-icono> Salir</button>
           </ng-container>
           <ng-template #entrar>
-            <a routerLink="/login">Iniciar sesión</a>
+            <a routerLink="/login" class="boton"><app-icono nombre="entrar"></app-icono> Iniciar sesión</a>
           </ng-template>
         </div>
       </div>
@@ -93,7 +109,12 @@ const MENU: Record<Rol, Grupo[]> = {
     <main class="contenedor">
       <router-outlet></router-outlet>
     </main>
-    <footer class="contenedor pie">Sistema Web de Gestión de Citas Médicas - versión 1.1.0</footer>
+    <footer class="contenedor pie">
+      <span>Clínica Vitalis · Sistema Web de Gestión de Citas Médicas</span>
+      <span>versión 1.2.0</span>
+    </footer>
+    <app-dialogo></app-dialogo>
+    <app-avisos></app-avisos>
   `
 })
 export class AppComponent {
@@ -114,6 +135,11 @@ export class AppComponent {
 
   nombreRol(s: Sesion): string {
     return NOMBRE_ROL[s.rol];
+  }
+
+  /** Iniciales del nombre para el avatar (máximo dos letras). */
+  iniciales(s: Sesion): string {
+    return s.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
   }
 
   grupoActivo(g: Grupo): boolean {
