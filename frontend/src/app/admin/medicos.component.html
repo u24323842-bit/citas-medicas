@@ -15,7 +15,7 @@
       </select>
     </label>
     <button type="button" *ngIf="filtro || especialidadFiltro" (click)="limpiarFiltros()">Limpiar</button>
-    <button type="button" class="primario" (click)="nuevo()">Agregar médico</button>
+    <button type="button" class="primario" (click)="nuevo()"><app-icono nombre="mas"></app-icono> Agregar médico</button>
   </form>
 
   <form (ngSubmit)="guardar()" class="formulario" *ngIf="mostrarForm">
@@ -48,19 +48,19 @@
       <input type="password" [(ngModel)]="form.clave" name="clave" maxlength="60" autocomplete="new-password">
     </label>
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">{{ editandoId ? 'Guardar cambios' : 'Registrar médico' }}</button>
+      <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="check"></app-icono> {{ editandoId ? 'Guardar cambios' : 'Registrar médico' }}</button>
       <button type="button" (click)="cerrar()">Cancelar</button>
     </div>
   </form>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <p class="ayuda" *ngIf="medicos.length > 0 && (filtro || especialidadFiltro)">{{ totalFiltrado }} de {{ medicos.length }} médicos coinciden.</p>
-  <p class="aviso" *ngIf="medicos.length > 0 && totalFiltrado === 0">Ningún médico coincide con la búsqueda.</p>
+  <app-vacio *ngIf="medicos.length === 0 && !error" icono="estetoscopio" titulo="Sin médicos registrados">Registre el primer médico con el botón "Agregar médico".</app-vacio>
+  <app-vacio *ngIf="medicos.length > 0 && totalFiltrado === 0" icono="buscar" titulo="Ningún médico coincide">Pruebe con otro nombre, DNI o colegiatura, o limpie los filtros.</app-vacio>
 
   <div class="tabla-scroll" *ngIf="totalFiltrado > 0">
-    <table class="tabla-medicos">
+    <table class="tabla-medicos tabla-compacta">
       <thead>
         <tr>
           <th>Médico</th>
@@ -81,9 +81,9 @@
             <td>{{ m.colegiatura }}</td>
             <td [class.sin-horario]="sinHorario(m)">{{ horarioDe(m) }}</td>
             <td class="acciones-fila">
-              <a class="enlace-boton" [routerLink]="['/admin/medicos', m.id, 'horarios']">Horario</a>
-              <button type="button" (click)="editar(m)">Editar</button>
-              <button type="button" class="peligro" (click)="eliminar(m)">Eliminar</button>
+              <a class="enlace-boton" [routerLink]="['/admin/medicos', m.id, 'horarios']"><app-icono nombre="reloj"></app-icono> Horario</a>
+              <button type="button" (click)="editar(m)"><app-icono nombre="editar"></app-icono> Editar</button>
+              <button type="button" class="peligro" (click)="eliminar(m)"><app-icono nombre="basura"></app-icono> Eliminar</button>
             </td>
           </tr>
         </ng-container>

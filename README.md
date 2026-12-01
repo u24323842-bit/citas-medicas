@@ -46,8 +46,8 @@ Abrir http://localhost:4200 e iniciar sesion con alguna de las cuentas iniciales
 | Usuario | Contrasena | Rol | Pantalla |
 |---|---|---|---|
 | `12345678` | `paciente123` | Paciente de prueba (Juan Perez Gomez) | Reservar cita, Mis citas |
-| `recepcion` | `recepcion123` | Recepcionista | Agenda del dia |
-| `admin` | `admin123` (variable `ADMIN_PASSWORD`) | Administrador TI | Agenda del dia, Especialidades, Medicos, Cuentas |
+| `recepcion`, `recepcion2`, `recepcion3` | `recepcion123` | Recepcionista (tres cuentas de ventanilla) | Panel de inicio, Agenda del dia, Ventanilla, Notificaciones, Reportes |
+| `admin` | `admin123` (variable `ADMIN_PASSWORD`) | Administrador TI | Todo lo anterior mas Especialidades, Medicos y Cuentas |
 | DNI del medico, p. ej. `40123456` | `medico123` | Medico (26 de ejemplo) | Mi agenda |
 
 Cualquier otro DNI de 8 digitos permite crear una cuenta de paciente desde "Registrese aqui".
@@ -97,6 +97,17 @@ Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 `backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
 
 ## Funcionalidad
+
+### Panel de inicio y sistema de diseno
+
+Al iniciar sesion cada rol llega a su panel de inicio (`/panel`): el paciente ve su proxima cita y
+sus contadores; medico, recepcion y administracion ven la agenda de hoy en cifras (programadas, por
+confirmar, confirmadas, atendidas) y las siguientes citas; administracion suma el tamano del catalogo
+y las cuentas activas. Debajo, accesos directos a cada modulo. El portal usa un sistema de diseno
+propio (`frontend/src/styles.css`): tokens de color, tipografia Inter, espaciado, radios y sombras;
+iconos vectoriales (`app-icono`), cuadros de confirmacion propios (`DialogoService`), avisos
+flotantes que se cierran solos (`AvisosService`), estados vacios (`app-vacio`), titulo de pestana
+por pantalla y diseno adaptable a movil.
 
 ### Acceso y roles
 

@@ -7,6 +7,8 @@ import { Medico } from '../models/catalogo';
 import { DIAS, DiaSemana, HorarioAtencion, resumenHorario } from '../models/admin';
 import { AdminService } from '../services/admin.service';
 import { mensajeDeError } from '../services/errores';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Administracion: bloques de atencion de un medico (dia de la semana y
@@ -16,7 +18,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-admin-horarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent],
   templateUrl: './horarios.component.html'
 })
 export class HorariosComponent implements OnInit {
@@ -29,7 +31,7 @@ export class HorariosComponent implements OnInit {
   error = '';
   cargando = false;
 
-  constructor(private ruta: ActivatedRoute, private admin: AdminService) {}
+  constructor(private ruta: ActivatedRoute, private admin: AdminService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
@@ -89,7 +91,7 @@ export class HorariosComponent implements OnInit {
       next: (lista) => {
         this.cargando = false;
         this.bloques = lista.map((b) => ({ ...b, horaInicio: b.horaInicio.substring(0, 5), horaFin: b.horaFin.substring(0, 5) }));
-        this.mensaje = `Horario guardado: ${resumenHorario(this.bloques)}.`;
+        this.avisos.exito(`Horario guardado: ${resumenHorario(this.bloques)}.`);
       },
       error: (e) => {
         this.cargando = false;

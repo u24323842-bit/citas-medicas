@@ -3,7 +3,7 @@
   <p class="ayuda">Los pacientes se registran solos y los médicos reciben su cuenta al registrarlos. Aquí se crean las cuentas de recepción y administración, y se activa, desactiva o restablece la contraseña de cualquiera.</p>
 
   <div class="acciones" *ngIf="!mostrarForm">
-    <button type="button" class="primario" (click)="mostrarForm = true">Agregar cuenta del personal</button>
+    <button type="button" class="primario" (click)="mostrarForm = true"><app-icono nombre="mas"></app-icono> Agregar cuenta del personal</button>
   </div>
 
   <form (ngSubmit)="crear()" class="formulario" *ngIf="mostrarForm">
@@ -28,12 +28,11 @@
       <input type="password" [(ngModel)]="form.clave" name="clave" maxlength="60" autocomplete="new-password" required>
     </label>
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">Crear cuenta</button>
+      <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="check"></app-icono> Crear cuenta</button>
       <button type="button" (click)="mostrarForm = false">Cancelar</button>
     </div>
   </form>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <div class="pestanas">
@@ -57,7 +56,7 @@
     </label>
   </form>
 
-  <p class="aviso" *ngIf="filtradas.length === 0">No hay cuentas que coincidan.</p>
+  <app-vacio *ngIf="filtradas.length === 0" icono="buscar" titulo="No hay cuentas que coincidan">Pruebe con otro usuario o nombre, o cambie la pestaña o el filtro de estado.</app-vacio>
 
   <div class="tabla-scroll" *ngIf="filtradas.length > 0">
     <table class="tabla-compacta">
@@ -78,8 +77,8 @@
             <td>{{ nombreRol(u.rol) }}</td>
             <td><span class="estado" [attr.data-estado]="u.activo ? 'CONFIRMADA' : 'CANCELADA'">{{ u.activo ? 'ACTIVA' : 'INACTIVA' }}</span></td>
             <td class="acciones-fila">
-              <button type="button" (click)="abrirRestablecer(u)">{{ restableciendo?.id === u.id ? 'Cerrar' : 'Contraseña' }}</button>
-              <button type="button" *ngIf="!esYo(u)" [class.peligro]="u.activo" (click)="cambiarEstado(u)">{{ u.activo ? 'Desactivar' : 'Activar' }}</button>
+              <button type="button" (click)="abrirRestablecer(u)"><app-icono [nombre]="restableciendo?.id === u.id ? 'cerrar' : 'llave'"></app-icono> {{ restableciendo?.id === u.id ? 'Cerrar' : 'Contraseña' }}</button>
+              <button type="button" *ngIf="!esYo(u)" [class.peligro]="u.activo" (click)="cambiarEstado(u)"><app-icono [nombre]="u.activo ? 'candado' : 'check'"></app-icono> {{ u.activo ? 'Desactivar' : 'Activar' }}</button>
             </td>
           </tr>
           <tr class="fila-detalle" *ngIf="restableciendo?.id === u.id">
@@ -93,7 +92,7 @@
                   Repetir
                   <input type="password" [(ngModel)]="claveRepetida" name="claveRepetida" maxlength="60" autocomplete="new-password" required>
                 </label>
-                <button type="submit" class="primario">Guardar contraseña</button>
+                <button type="submit" class="primario"><app-icono nombre="check"></app-icono> Guardar contraseña</button>
                 <button type="button" (click)="restableciendo = null">Cancelar</button>
               </form>
             </td>

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Cita } from '../models/cita';
 import { CitaService } from '../services/cita.service';
 import { mensajeDeError } from '../services/errores';
+import { IconoComponent } from './icono.component';
 
 /**
  * Panel para mover una cita a otro turno libre del mismo medico.
@@ -13,7 +14,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-reprogramar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IconoComponent],
   template: `
     <div class="reprogramar" *ngIf="cita as r">
       <h3>Reprogramar la cita {{ r.id }} con {{ r.medicoNombre }} ({{ r.especialidad }})</h3>
@@ -23,8 +24,8 @@ import { mensajeDeError } from '../services/errores';
           Nuevo día
           <input type="date" [(ngModel)]="nuevaFecha" name="nuevaFecha" [min]="fechaMinima" (change)="buscarTurnos()">
         </label>
-        <button type="submit" [disabled]="cargando">Ver turnos</button>
-        <button type="button" (click)="cerrar.emit()">Cancelar</button>
+        <button type="submit" [disabled]="cargando"><app-icono nombre="buscar"></app-icono> Ver turnos</button>
+        <button type="button" (click)="cerrar.emit()"><app-icono nombre="cerrar"></app-icono> Cancelar</button>
       </form>
       <p class="error" *ngIf="error">{{ error }}</p>
       <ng-container *ngIf="buscado">

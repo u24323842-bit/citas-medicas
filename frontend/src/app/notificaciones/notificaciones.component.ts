@@ -5,6 +5,9 @@ import { RouterLink } from '@angular/router';
 
 import { Notificacion, NotificacionService } from '../services/notificacion.service';
 import { mensajeDeError } from '../services/errores';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 import { PaginadorComponent, coincide, paginar } from '../compartido/paginador.component';
 
 const NOMBRE_TIPO: Record<string, string> = {
@@ -21,7 +24,7 @@ const NOMBRE_TIPO: Record<string, string> = {
 @Component({
   selector: 'app-notificaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PaginadorComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PaginadorComponent, IconoComponent, VacioComponent],
   templateUrl: './notificaciones.component.html'
 })
 export class NotificacionesComponent implements OnInit {
@@ -40,7 +43,7 @@ export class NotificacionesComponent implements OnInit {
 
   readonly tipos = Object.entries(NOMBRE_TIPO).map(([valor, texto]) => ({ valor, texto }));
 
-  constructor(private notificaciones: NotificacionService) {}
+  constructor(private notificaciones: NotificacionService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.notificaciones.estado().subscribe({
@@ -76,9 +79,9 @@ export class NotificacionesComponent implements OnInit {
     this.error = '';
     this.notificaciones.ejecutarRecordatorios().subscribe({
       next: (r) => {
-        this.mensaje = r.emitidos === 0
+        this.avisos.exito(r.emitidos === 0
           ? 'No hay citas en las próximas 24 horas sin recordatorio.'
-          : `Se emitieron ${r.emitidos} recordatorio(s).`;
+          : `Se emitieron ${r.emitidos} recordatorio(s).`);
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)

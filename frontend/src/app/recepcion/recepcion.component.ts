@@ -10,6 +10,10 @@ import { CitaService } from '../services/cita.service';
 import { AdminService } from '../services/admin.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { DialogoService } from '../compartido/dialogo.service';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 import { ReprogramarComponent } from '../compartido/reprogramar.component';
 import { PaginadorComponent, coincide, paginar } from '../compartido/paginador.component';
 
@@ -31,7 +35,7 @@ interface GrupoDia {
 @Component({
   selector: 'app-recepcion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent, PaginadorComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent, PaginadorComponent, IconoComponent, VacioComponent],
   templateUrl: './recepcion.component.html'
 })
 export class RecepcionComponent implements OnInit {
@@ -54,7 +58,9 @@ export class RecepcionComponent implements OnInit {
 
   constructor(private citaService: CitaService,
               private adminService: AdminService,
-              private sesionService: SesionService) {}
+              private sesionService: SesionService,
+              private dialogo: DialogoService,
+              private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.sesion = this.sesionService.actual();
@@ -152,22 +158,29 @@ export class RecepcionComponent implements OnInit {
     this.error = '';
     this.citaService.cambiarEstado(cita.id, valor).subscribe({
       next: () => {
-        this.mensaje = `Cita ${cita.id} marcada como ${valor.toLowerCase()}.`;
+        this.avisos.exito(`Cita ${cita.id} marcada como ${valor.toLowerCase()}.`);
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)
     });
   }
 
-  cancelar(cita: Cita): void {
-    if (!confirm(`¿Cancelar la cita ${cita.id} de ${cita.pacienteNombre} (${this.hora(cita.fechaHora)})?`)) {
+  async cancelar(cita: Cita): Promise<void> {
+    const seguro = await this.dialogo.confirmar({
+      titulo: 'Cancelar cita',
+      mensaje: `Se cancelará la cita ${cita.id} de ${cita.pacienteNombre} a las ${this.hora(cita.fechaHora)} con ${cita.medicoNombre}. El paciente recibirá un correo y el turno quedará libre.`,
+      aceptar: 'Cancelar la cita',
+      cancelar: 'Mantener la cita',
+      peligro: true
+    });
+    if (!seguro) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.citaService.cancelar(cita.id).subscribe({
       next: () => {
-        this.mensaje = `Cita ${cita.id} cancelada; el turno quedó libre.`;
+        this.avisos.exito(`Cita ${cita.id} cancelada; el turno quedó libre.`);
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)
@@ -182,7 +195,7 @@ export class RecepcionComponent implements OnInit {
 
   reprogramada(cita: Cita): void {
     this.reprogramando = null;
-    this.mensaje = `Cita ${cita.id} reprogramada para el ${cita.fechaHora.substring(8, 10)}/${cita.fechaHora.substring(5, 7)}/${cita.fechaHora.substring(0, 4)} ${this.hora(cita.fechaHora)}.`;
+    this.avisos.exito(`Cita ${cita.id} reprogramada para el ${cita.fechaHora.substring(8, 10)}/${cita.fechaHora.substring(5, 7)}/${cita.fechaHora.substring(0, 4)} ${this.hora(cita.fechaHora)}.`);
     this.cargar();
   }
 

@@ -12,15 +12,17 @@
       <input type="text" [(ngModel)]="form.descripcion" name="descripcion" maxlength="200">
     </label>
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">{{ editandoId ? 'Guardar cambios' : 'Agregar especialidad' }}</button>
+      <button type="submit" class="primario" [disabled]="cargando"><app-icono [nombre]="editandoId ? 'check' : 'mas'"></app-icono> {{ editandoId ? 'Guardar cambios' : 'Agregar especialidad' }}</button>
       <button type="button" *ngIf="editandoId" (click)="nuevo()">Cancelar</button>
     </div>
   </form>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
-  <table *ngIf="lista.length > 0">
+  <app-vacio *ngIf="lista.length === 0 && !error" icono="actividad" titulo="Sin especialidades">Agregue la primera especialidad con el formulario de arriba.</app-vacio>
+
+  <div class="tabla-scroll" *ngIf="lista.length > 0">
+  <table class="tabla-compacta">
     <thead>
       <tr>
         <th>Nombre</th>
@@ -33,10 +35,11 @@
         <td>{{ e.nombre }}</td>
         <td>{{ e.descripcion || '-' }}</td>
         <td class="acciones-fila">
-          <button type="button" (click)="editar(e)">Editar</button>
-          <button type="button" class="peligro" (click)="eliminar(e)">Eliminar</button>
+          <button type="button" (click)="editar(e)"><app-icono nombre="editar"></app-icono> Editar</button>
+          <button type="button" class="peligro" (click)="eliminar(e)"><app-icono nombre="basura"></app-icono> Eliminar</button>
         </td>
       </tr>
     </tbody>
   </table>
+  </div>
 </section>

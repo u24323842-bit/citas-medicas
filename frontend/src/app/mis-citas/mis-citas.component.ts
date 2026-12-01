@@ -8,6 +8,10 @@ import { Sesion } from '../models/sesion';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { DialogoService } from '../compartido/dialogo.service';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 import { ReprogramarComponent } from '../compartido/reprogramar.component';
 import { PaginadorComponent, paginar } from '../compartido/paginador.component';
 
@@ -21,7 +25,7 @@ const ANTICIPACION_HORAS = 4;
 @Component({
   selector: 'app-mis-citas',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent, PaginadorComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ReprogramarComponent, PaginadorComponent, IconoComponent, VacioComponent],
   templateUrl: './mis-citas.component.html'
 })
 export class MisCitasComponent implements OnInit {
@@ -35,7 +39,8 @@ export class MisCitasComponent implements OnInit {
   error = '';
   reprogramando: Cita | null = null;
 
-  constructor(private citaService: CitaService, private sesionService: SesionService) {}
+  constructor(private citaService: CitaService, private sesionService: SesionService,
+              private dialogo: DialogoService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.sesion = this.sesionService.actual();
@@ -90,15 +95,22 @@ export class MisCitasComponent implements OnInit {
     return (cita.estado === 'RESERVADA' || cita.estado === 'CONFIRMADA') && new Date(cita.fechaHora) >= new Date();
   }
 
-  cancelar(cita: Cita): void {
-    if (!confirm(`¿Cancelar la cita del ${this.fecha(cita.fechaHora)} con ${cita.medicoNombre}?`)) {
+  async cancelar(cita: Cita): Promise<void> {
+    const seguro = await this.dialogo.confirmar({
+      titulo: 'Cancelar cita',
+      mensaje: `Se cancelará su cita del ${this.fecha(cita.fechaHora)} con ${cita.medicoNombre} (${cita.especialidad}) y el turno quedará libre.`,
+      aceptar: 'Cancelar la cita',
+      cancelar: 'Mantener la cita',
+      peligro: true
+    });
+    if (!seguro) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.citaService.cancelar(cita.id).subscribe({
       next: () => {
-        this.mensaje = 'La cita fue cancelada y el turno quedó libre.';
+        this.avisos.exito('La cita fue cancelada y el turno quedó libre.');
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)
@@ -113,7 +125,7 @@ export class MisCitasComponent implements OnInit {
 
   reprogramada(cita: Cita): void {
     this.reprogramando = null;
-    this.mensaje = `Cita ${cita.id} reprogramada para el ${this.fecha(cita.fechaHora)} con ${cita.medicoNombre}.`;
+    this.avisos.exito(`Cita ${cita.id} reprogramada para el ${this.fecha(cita.fechaHora)} con ${cita.medicoNombre}.`);
     this.cargar();
   }
 

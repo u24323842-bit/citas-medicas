@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { FilaReporte, Reporte, ReporteService } from '../services/reporte.service';
 import { mensajeDeError } from '../services/errores';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Modulo de reportes para recepcion y administracion: citas por estado,
@@ -13,7 +14,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-reportes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IconoComponent],
   templateUrl: './reportes.component.html'
 })
 export class ReportesComponent implements OnInit {

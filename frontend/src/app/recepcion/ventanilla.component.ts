@@ -10,6 +10,8 @@ import { CatalogoService } from '../services/catalogo.service';
 import { CitaService } from '../services/cita.service';
 import { PacienteService } from '../services/paciente.service';
 import { mensajeDeError } from '../services/errores';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Ventanilla de recepcion: busca o registra al paciente por DNI y reserva
@@ -18,7 +20,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-ventanilla',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent],
   templateUrl: './ventanilla.component.html'
 })
 export class VentanillaComponent implements OnInit {
@@ -47,7 +49,8 @@ export class VentanillaComponent implements OnInit {
 
   constructor(private pacienteService: PacienteService,
               private catalogo: CatalogoService,
-              private citaService: CitaService) {}
+              private citaService: CitaService,
+              private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.catalogo.especialidades().subscribe({
@@ -92,7 +95,7 @@ export class VentanillaComponent implements OnInit {
         this.cargando = false;
         this.paciente = p;
         this.mostrarRegistro = false;
-        this.mensaje = `Paciente ${p.nombres} ${p.apellidos} registrado. Ahora puede reservar su cita.`;
+        this.avisos.exito(`Paciente ${p.nombres} ${p.apellidos} registrado. Ahora puede reservar su cita.`);
       },
       error: (e) => {
         this.cargando = false;
