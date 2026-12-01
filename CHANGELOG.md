@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/lang/es/).
 
+## [v1.3.0] - 2026-12-01 (Proyecto Final)
+
+### Añadido (Added)
+- **Datos de demostración (`scripts/datos-demo.py`):** registra 30 pacientes ficticios y reserva 120 citas
+  por la propia API, respetando horarios y disponibilidad; confirma o cancela una parte y traslada las
+  históricas hasta seis semanas atrás con un SQL generado (ejecutable con `--psql`). Modo `--seco` para
+  revisar el plan sin grabar. Sirve para Docker y para la instancia en la nube (`--url`).
+- Sección «Cargar datos de demostración» en el README.
+
+### Cambiado (Changed)
+- Versión de la API y del portal: 1.3.0.
+
 ## [v1.2.0] - 2026-12-01 (Proyecto Final)
 
 ### Añadido (Added)
