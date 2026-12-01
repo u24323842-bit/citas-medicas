@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { InicioComponent } from './inicio/inicio.component';
+import { PanelComponent } from './panel/panel.component';
 import { LoginComponent } from './login/login.component';
 import { RegistroComponent } from './registro/registro.component';
 import { ReservaComponent } from './reserva/reserva.component';
@@ -18,18 +19,19 @@ import { autenticado, conRol } from './services/guardas';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: InicioComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'registro', component: RegistroComponent },
-  { path: 'reserva', component: ReservaComponent, canActivate: [conRol('PACIENTE')] },
-  { path: 'mis-citas', component: MisCitasComponent, canActivate: [conRol('PACIENTE')] },
-  { path: 'citas/:id', component: ComprobanteComponent, canActivate: [autenticado] },
-  { path: 'recepcion', component: RecepcionComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
-  { path: 'recepcion/ventanilla', component: VentanillaComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
-  { path: 'notificaciones', component: NotificacionesComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
-  { path: 'reportes', component: ReportesComponent, canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
-  { path: 'admin/especialidades', component: EspecialidadesComponent, canActivate: [conRol('ADMIN')] },
-  { path: 'admin/medicos', component: MedicosComponent, canActivate: [conRol('ADMIN')] },
-  { path: 'admin/medicos/:id/horarios', component: HorariosComponent, canActivate: [conRol('ADMIN')] },
-  { path: 'admin/usuarios', component: UsuariosComponent, canActivate: [conRol('ADMIN')] },
+  { path: 'panel', component: PanelComponent, title: 'Inicio', canActivate: [autenticado] },
+  { path: 'login', component: LoginComponent, title: 'Iniciar sesión' },
+  { path: 'registro', component: RegistroComponent, title: 'Crear cuenta' },
+  { path: 'reserva', component: ReservaComponent, title: 'Reservar cita', canActivate: [conRol('PACIENTE')] },
+  { path: 'mis-citas', component: MisCitasComponent, title: 'Mis citas', canActivate: [conRol('PACIENTE')] },
+  { path: 'citas/:id', component: ComprobanteComponent, title: 'Comprobante', canActivate: [autenticado] },
+  { path: 'recepcion', component: RecepcionComponent, title: 'Agenda', canActivate: [conRol('RECEPCIONISTA', 'ADMIN', 'MEDICO')] },
+  { path: 'recepcion/ventanilla', component: VentanillaComponent, title: 'Ventanilla', canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
+  { path: 'notificaciones', component: NotificacionesComponent, title: 'Notificaciones', canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
+  { path: 'reportes', component: ReportesComponent, title: 'Reportes', canActivate: [conRol('RECEPCIONISTA', 'ADMIN')] },
+  { path: 'admin/especialidades', component: EspecialidadesComponent, title: 'Especialidades', canActivate: [conRol('ADMIN')] },
+  { path: 'admin/medicos', component: MedicosComponent, title: 'Médicos', canActivate: [conRol('ADMIN')] },
+  { path: 'admin/medicos/:id/horarios', component: HorariosComponent, title: 'Horario de atención', canActivate: [conRol('ADMIN')] },
+  { path: 'admin/usuarios', component: UsuariosComponent, title: 'Cuentas de acceso', canActivate: [conRol('ADMIN')] },
   { path: '**', redirectTo: '' }
 ];

@@ -1,41 +1,43 @@
-<section class="tarjeta">
-  <h2>Crear mi cuenta</h2>
-  <p class="ayuda">Complete sus datos. Su DNI sera su usuario para entrar al portal.</p>
+<app-portada>
+  <section class="tarjeta tarjeta-acceso">
+    <h2>Crear mi cuenta</h2>
+    <p class="ayuda">Complete sus datos. Su DNI será su usuario para entrar al portal.</p>
 
-  <form (ngSubmit)="registrar()" class="formulario">
-    <label>
-      DNI
-      <input type="text" [(ngModel)]="datos.dni" name="dni" maxlength="8" inputmode="numeric" required autofocus>
-    </label>
-    <label>
-      Nombres
-      <input type="text" [(ngModel)]="datos.nombres" name="nombres" maxlength="80" required>
-    </label>
-    <label>
-      Apellidos
-      <input type="text" [(ngModel)]="datos.apellidos" name="apellidos" maxlength="80" required>
-    </label>
-    <label>
-      Teléfono
-      <input type="text" [(ngModel)]="datos.telefono" name="telefono" maxlength="9" inputmode="numeric" placeholder="9 dígitos (opcional)">
-    </label>
-    <label>
-      Correo
-      <input type="email" [(ngModel)]="datos.correo" name="correo" maxlength="120" required>
-    </label>
-    <label>
-      Contraseña
-      <input type="password" [(ngModel)]="datos.clave" name="clave" maxlength="60" autocomplete="new-password" required>
-    </label>
-    <label>
-      Repetir contraseña
-      <input type="password" [(ngModel)]="confirmacion" name="confirmacion" maxlength="60" autocomplete="new-password" required>
-    </label>
-    <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">Registrarme</button>
-      <a routerLink="/login" class="enlace-boton">Ya tengo cuenta</a>
-    </div>
-  </form>
+    <form (ngSubmit)="registrar()" class="formulario">
+      <label>
+        DNI
+        <input type="text" [(ngModel)]="datos.dni" name="dni" maxlength="8" inputmode="numeric" required autofocus>
+      </label>
+      <label>
+        Teléfono
+        <input type="text" [(ngModel)]="datos.telefono" name="telefono" maxlength="9" inputmode="numeric" placeholder="9 dígitos (opcional)">
+      </label>
+      <label>
+        Nombres
+        <input type="text" [(ngModel)]="datos.nombres" name="nombres" maxlength="80" required>
+      </label>
+      <label>
+        Apellidos
+        <input type="text" [(ngModel)]="datos.apellidos" name="apellidos" maxlength="80" required>
+      </label>
+      <label class="ancho-completo">
+        Correo
+        <input type="email" [(ngModel)]="datos.correo" name="correo" maxlength="120" required>
+      </label>
+      <label>
+        Contraseña
+        <input type="password" [(ngModel)]="datos.clave" name="clave" maxlength="60" autocomplete="new-password" required>
+      </label>
+      <label>
+        Repetir contraseña
+        <input type="password" [(ngModel)]="confirmacion" name="confirmacion" maxlength="60" autocomplete="new-password" required>
+      </label>
+      <div class="acciones">
+        <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="usuario-mas"></app-icono> {{ cargando ? 'Registrando...' : 'Registrarme' }}</button>
+        <a routerLink="/login" class="enlace-boton">Ya tengo cuenta</a>
+      </div>
+    </form>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
-</section>
+    <p class="error" *ngIf="error">{{ error }}</p>
+  </section>
+</app-portada>

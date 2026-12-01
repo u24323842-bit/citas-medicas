@@ -42,11 +42,10 @@
       Buscar
       <input type="search" [(ngModel)]="filtro" name="filtro" (ngModelChange)="cambiarFiltro()" placeholder="Paciente, DNI, médico o motivo">
     </label>
-    <button type="submit">Actualizar</button>
+    <button type="submit"><app-icono nombre="actualizar"></app-icono> Actualizar</button>
   </form>
   <p class="ayuda" *ngIf="vista === 'semana'">Semana del {{ tituloDia(inicioSemana) }} al {{ tituloDia(finSemana) }}.</p>
 
-  <p class="exito" *ngIf="mensaje">{{ mensaje }}</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <app-reprogramar *ngIf="!esMedico" [cita]="reprogramando" (reprogramada)="reprogramada($event)" (cerrar)="reprogramando = null"></app-reprogramar>
@@ -77,12 +76,12 @@
             <td>{{ c.motivo || '-' }}</td>
             <td><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></td>
             <td class="acciones-fila">
-              <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')">Confirmar</button>
-              <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')">Atendida</button>
+              <button type="button" *ngIf="c.estado === 'RESERVADA'" (click)="cambiarEstado(c, 'CONFIRMADA')"><app-icono nombre="check"></app-icono> Confirmar</button>
+              <button type="button" *ngIf="c.estado === 'CONFIRMADA'" (click)="cambiarEstado(c, 'ATENDIDA')"><app-icono nombre="check-circulo"></app-icono> Atendida</button>
               <ng-container *ngIf="!esMedico">
-                <button type="button" *ngIf="activa(c)" (click)="iniciarReprogramacion(c)">Reprogramar</button>
-                <button type="button" *ngIf="activa(c)" class="peligro" (click)="cancelar(c)">Cancelar</button>
-                <a class="enlace-boton" [routerLink]="['/citas', c.id]">Comprobante</a>
+                <button type="button" *ngIf="activa(c)" (click)="iniciarReprogramacion(c)"><app-icono nombre="repetir"></app-icono> Reprogramar</button>
+                <button type="button" *ngIf="activa(c)" class="peligro" (click)="cancelar(c)"><app-icono nombre="cerrar"></app-icono> Cancelar</button>
+                <a class="enlace-boton" [routerLink]="['/citas', c.id]"><app-icono nombre="documento"></app-icono> Comprobante</a>
               </ng-container>
             </td>
           </tr>
@@ -92,6 +91,6 @@
   </ng-container>
   <app-paginador [total]="filtradas.length" [pagina]="pagina" [porPagina]="porPagina" (paginaChange)="cambiarPagina($event)" (porPaginaChange)="cambiarPorPagina($event)"></app-paginador>
 
-  <p class="aviso" *ngIf="citas.length === 0 && !error">{{ vista === 'semana' ? 'No hay citas registradas en esa semana.' : 'No hay citas registradas para esa fecha.' }}</p>
-  <p class="aviso" *ngIf="citas.length > 0 && filtradas.length === 0">Ninguna cita coincide con la búsqueda.</p>
+  <app-vacio *ngIf="citas.length === 0 && !error" icono="calendario" [titulo]="vista === 'semana' ? 'Sin citas en esa semana' : 'Sin citas para esa fecha'">{{ esMedico ? 'No tiene citas programadas. Pruebe con otra fecha o la vista semanal.' : 'Pruebe con otra fecha, otro médico u otro estado.' }}</app-vacio>
+  <app-vacio *ngIf="citas.length > 0 && filtradas.length === 0" icono="buscar" titulo="Ninguna cita coincide con la búsqueda">Pruebe con otro paciente, DNI, médico o motivo.</app-vacio>
 </section>

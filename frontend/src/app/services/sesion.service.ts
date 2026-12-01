@@ -56,18 +56,9 @@ export class SesionService {
     return !!sesion && roles.includes(sesion.rol);
   }
 
-  /** Pantalla inicial segun el rol del usuario. */
+  /** Pantalla inicial: el panel de inicio (cada rol ve el suyo) o el login. */
   inicioPorRol(): string {
-    switch (this.actual()?.rol) {
-      case 'PACIENTE':
-        return '/reserva';
-      case 'RECEPCIONISTA':
-      case 'ADMIN':
-      case 'MEDICO':
-        return '/recepcion';
-      default:
-        return '/login';
-    }
+    return this.actual() ? '/panel' : '/login';
   }
 
   private guardar(sesion: Sesion): void {

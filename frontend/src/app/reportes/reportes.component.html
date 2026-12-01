@@ -11,8 +11,8 @@
       Hasta
       <input type="date" [(ngModel)]="hasta" name="hasta" required>
     </label>
-    <button type="submit" class="primario" [disabled]="cargando">Generar</button>
-    <button type="button" (click)="descargarCsv()" [disabled]="!reporte">Descargar CSV</button>
+    <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="grafico"></app-icono> Generar</button>
+    <button type="button" (click)="descargarCsv()" [disabled]="!reporte"><app-icono nombre="descargar"></app-icono> Descargar CSV</button>
   </form>
 
   <p class="error" *ngIf="error">{{ error }}</p>

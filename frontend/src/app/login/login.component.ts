@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { PortadaComponent } from '../compartido/portada.component';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Inicio de sesion (CU-01). Los pacientes y los medicos entran con su DNI;
@@ -13,7 +15,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PortadaComponent, IconoComponent],
   templateUrl: './login.component.html'
 })
 export class LoginComponent implements OnInit {
@@ -34,7 +36,7 @@ export class LoginComponent implements OnInit {
       return;
     }
     if (this.ruta.snapshot.queryParamMap.has('expirada')) {
-      this.aviso = 'Su sesión expiro. Vuelva a iniciar sesion.';
+      this.aviso = 'Su sesión expiró. Vuelva a iniciar sesión.';
     }
   }
 

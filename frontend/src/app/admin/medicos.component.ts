@@ -8,6 +8,10 @@ import { MedicoRequest, resumenHorario } from '../models/admin';
 import { AdminService } from '../services/admin.service';
 import { CatalogoService } from '../services/catalogo.service';
 import { mensajeDeError } from '../services/errores';
+import { DialogoService } from '../compartido/dialogo.service';
+import { AvisosService } from '../compartido/avisos.service';
+import { IconoComponent } from '../compartido/icono.component';
+import { VacioComponent } from '../compartido/vacio.component';
 
 /** Médicos de una especialidad, para la tabla agrupada. */
 interface GrupoEspecialidad {
@@ -19,7 +23,7 @@ interface GrupoEspecialidad {
 @Component({
   selector: 'app-admin-medicos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent, VacioComponent],
   templateUrl: './medicos.component.html'
 })
 export class MedicosComponent implements OnInit {
@@ -38,7 +42,8 @@ export class MedicosComponent implements OnInit {
   cargando = false;
   mostrarForm = false;
 
-  constructor(private catalogo: CatalogoService, private admin: AdminService) {}
+  constructor(private catalogo: CatalogoService, private admin: AdminService,
+              private dialogo: DialogoService, private avisos: AvisosService) {}
 
   ngOnInit(): void {
     this.catalogo.especialidades().subscribe({
@@ -155,10 +160,10 @@ export class MedicosComponent implements OnInit {
     peticion.subscribe({
       next: (m) => {
         this.cargando = false;
-        this.mensaje = this.editandoId
+        this.avisos.exito(this.editandoId
           ? `Datos de ${m.nombres} ${m.apellidos} actualizados.`
           : `Médico ${m.nombres} ${m.apellidos} registrado. Su usuario es el DNI ${m.dni}` +
-            (datos.clave ? '.' : ' con la contraseña inicial "medico123".') + ' Defina ahora su horario de atención.';
+            (datos.clave ? '.' : ' con la contraseña inicial "medico123".') + ' Defina ahora su horario de atención.');
         this.cerrar();
         this.cargar();
       },
@@ -169,15 +174,21 @@ export class MedicosComponent implements OnInit {
     });
   }
 
-  eliminar(m: Medico): void {
-    if (!confirm(`¿Eliminar al médico ${m.nombres} ${m.apellidos} y su cuenta de acceso?`)) {
+  async eliminar(m: Medico): Promise<void> {
+    const seguro = await this.dialogo.confirmar({
+      titulo: 'Eliminar médico',
+      mensaje: `Se eliminará a ${m.nombres} ${m.apellidos} (${m.especialidad.nombre}) junto con su cuenta de acceso y su horario de atención.`,
+      aceptar: 'Eliminar',
+      peligro: true
+    });
+    if (!seguro) {
       return;
     }
     this.mensaje = '';
     this.error = '';
     this.admin.eliminarMedico(m.id).subscribe({
       next: () => {
-        this.mensaje = `Médico ${m.nombres} ${m.apellidos} eliminado.`;
+        this.avisos.exito(`Médico ${m.nombres} ${m.apellidos} eliminado.`);
         this.cargar();
       },
       error: (e) => this.error = mensajeDeError(e)

@@ -10,6 +10,7 @@ import { CatalogoService } from '../services/catalogo.service';
 import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
 import { mensajeDeError } from '../services/errores';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Portal del paciente: reserva en cuatro pasos (especialidad, médico, fecha y
@@ -19,7 +20,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-reserva',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent],
   templateUrl: './reserva.component.html'
 })
 export class ReservaComponent implements OnInit {

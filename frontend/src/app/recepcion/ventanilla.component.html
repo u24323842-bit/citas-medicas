@@ -1,13 +1,13 @@
 <section class="tarjeta">
   <h2>Ventanilla</h2>
-  <p class="ayuda">Atención presencial o telefonica: busque al paciente por DNI, registrelo si es nuevo y reserve la cita a su nombre.</p>
+  <p class="ayuda">Atención presencial o telefónica. Busque al paciente por DNI, regístrelo si es nuevo y reserve la cita a su nombre.</p>
 
   <form (ngSubmit)="buscarPaciente()" class="fila" *ngIf="!paciente && !mostrarRegistro">
     <label>
       DNI del paciente
       <input type="text" [(ngModel)]="dni" name="dni" maxlength="8" inputmode="numeric" placeholder="8 dígitos" autofocus>
     </label>
-    <button type="submit" class="primario" [disabled]="cargando">Buscar</button>
+    <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="buscar"></app-icono> Buscar</button>
   </form>
 
   <form (ngSubmit)="registrarPaciente()" *ngIf="mostrarRegistro" class="formulario">
@@ -33,8 +33,8 @@
       <input type="email" [(ngModel)]="nuevo.correo" name="correo" maxlength="120" required>
     </label>
     <div class="acciones">
-      <button type="submit" class="primario" [disabled]="cargando">Registrar paciente</button>
-      <button type="button" (click)="mostrarRegistro = false; aviso = ''">Volver</button>
+      <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="usuario-mas"></app-icono> Registrar paciente</button>
+      <button type="button" (click)="mostrarRegistro = false; aviso = ''"><app-icono nombre="flecha-izquierda"></app-icono> Volver</button>
     </div>
   </form>
 
@@ -44,7 +44,7 @@
 
   <ng-container *ngIf="paciente">
     <p class="ayuda">Paciente: <strong>{{ paciente.nombres }} {{ paciente.apellidos }}</strong> (DNI {{ paciente.dni }}, {{ paciente.telefono || 'sin teléfono' }}, {{ paciente.correo }})
-      <button type="button" (click)="cambiarPaciente()">Otro paciente</button>
+      <button type="button" (click)="cambiarPaciente()"><app-icono nombre="actualizar"></app-icono> Otro paciente</button>
     </p>
 
     <form (ngSubmit)="buscarDisponibilidad()" class="formulario">
@@ -72,13 +72,13 @@
         <input type="text" [(ngModel)]="motivo" name="motivo" maxlength="250">
       </label>
       <div class="acciones">
-        <button type="submit" class="primario" [disabled]="cargando">Buscar disponibilidad</button>
+        <button type="submit" class="primario" [disabled]="cargando"><app-icono nombre="calendario"></app-icono> Buscar disponibilidad</button>
       </div>
     </form>
 
     <ng-container *ngIf="buscado">
       <h3>Horarios disponibles</h3>
-      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese día. Pruebe otra fecha u otro medico.</p>
+      <p class="aviso" *ngIf="horariosLibres.length === 0">No hay turnos libres para ese día. Pruebe otra fecha u otro médico.</p>
       <ul class="horarios">
         <li *ngFor="let horario of horariosLibres">
           <button type="button" (click)="reservar(horario)" [disabled]="cargando">{{ hora(horario) }}</button>

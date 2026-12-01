@@ -7,6 +7,7 @@ import { CitaService } from '../services/cita.service';
 import { SesionService } from '../services/sesion.service';
 import { Notificacion, NotificacionService } from '../services/notificacion.service';
 import { mensajeDeError } from '../services/errores';
+import { IconoComponent } from '../compartido/icono.component';
 
 /**
  * Comprobante digital de la cita (CU-03): reemplaza el comprobante impreso
@@ -16,7 +17,7 @@ import { mensajeDeError } from '../services/errores';
 @Component({
   selector: 'app-comprobante',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, IconoComponent],
   templateUrl: './comprobante.component.html'
 })
 export class ComprobanteComponent implements OnInit {
