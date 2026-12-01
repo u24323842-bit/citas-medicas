@@ -111,7 +111,7 @@ const MENU: Record<Rol, Grupo[]> = {
     </main>
     <footer class="contenedor pie">
       <span>Clínica Vitalis · Sistema Web de Gestión de Citas Médicas</span>
-      <span>versión 1.2.0</span>
+      <span>versión 1.3.0</span>
     </footer>
     <app-dialogo></app-dialogo>
     <app-avisos></app-avisos>

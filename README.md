@@ -96,6 +96,21 @@ Sin el perfil `dev`, la API lee la conexion de variables de entorno:
 Las tablas las crea Hibernate al arrancar y los datos iniciales se cargan desde
 `backend/src/main/resources/data.sql`. El esquema documentado esta en `docs/bd/schema.sql`.
 
+### Cargar datos de demostracion
+
+Para presentar el sistema con una agenda y unos reportes poblados, `scripts/datos-demo.py` registra
+30 pacientes ficticios y reserva 120 citas usando la propia API (los mismos endpoints del portal, por
+lo que respeta horarios y disponibilidad). Como la API no permite reservar en el pasado, las citas
+historicas se reservan a futuro y el script escribe un archivo SQL que las traslada hasta seis
+semanas atras y fija su estado (atendida o cancelada); el archivo puede ejecutarse en el mismo paso
+con `--psql`. Solo necesita Python 3, sin dependencias.
+
+    python scripts/datos-demo.py --seco                 # muestra el plan sin grabar nada
+    python scripts/datos-demo.py --psql "docker compose exec -T db psql -U citas -d citas_medicas"
+
+Con `--url` apunta a otra instancia (por ejemplo la publicada en la nube). Los pacientes creados
+tienen DNI `7xxxxxxx`, correo `@ejemplo.com` y clave `demo123`; el reporte del periodo muestra
+entonces citas por especialidad, medico y dia, tasa de cancelacion y pacientes nuevos.
 ## Funcionalidad
 
 ### Panel de inicio y sistema de diseno
